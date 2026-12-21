@@ -75,16 +75,16 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 }
 .blob{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;
   will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
-.b1{width:68vmax;height:68vmax;top:-30vmax;right:-24vmax;opacity:.55;
-  background:radial-gradient(circle at 50% 50%, var(--glowA) 0%, transparent 72%);
+.b1{width:74vmax;height:74vmax;top:-26vmax;right:-20vmax;opacity:.55;
+  background:radial-gradient(circle at 50% 50%, var(--glowA) 0%, transparent 84%);
   animation:drift1 78s cubic-bezier(.45,.05,.55,.95) infinite alternate,
             breathe1 104s ease-in-out infinite alternate}
-.b2{width:60vmax;height:60vmax;bottom:-28vmax;left:-20vmax;opacity:.50;
-  background:radial-gradient(circle at 50% 50%, var(--glowB) 0%, transparent 74%);
+.b2{width:66vmax;height:66vmax;bottom:-24vmax;left:-16vmax;opacity:.50;
+  background:radial-gradient(circle at 50% 50%, var(--glowB) 0%, transparent 86%);
   animation:drift2 96s cubic-bezier(.45,.05,.55,.95) infinite alternate,
             breathe2 128s ease-in-out infinite alternate}
-.b3{width:44vmax;height:44vmax;top:34%;left:38%;opacity:.30;
-  background:radial-gradient(circle at 50% 50%, var(--glowC) 0%, transparent 70%);
+.b3{width:48vmax;height:48vmax;top:32%;left:36%;opacity:.30;
+  background:radial-gradient(circle at 50% 50%, var(--glowC) 0%, transparent 80%);
   animation:drift3 118s cubic-bezier(.45,.05,.55,.95) infinite alternate,
             breathe3 142s ease-in-out infinite alternate}
 @keyframes drift1{
@@ -104,9 +104,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   40%{transform:translate3d(3vmax,-4vmax,0) scale(1.09)}
   100%{transform:translate3d(-4vmax,3vmax,0) scale(1.03)}
 }
-@keyframes breathe1{from{opacity:.44}to{opacity:.62}}
-@keyframes breathe2{from{opacity:.62}to{opacity:.42}}
-@keyframes breathe3{from{opacity:.22}to{opacity:.38}}
+@keyframes breathe1{from{opacity:.48}to{opacity:.68}}
+@keyframes breathe2{from{opacity:.66}to{opacity:.46}}
+@keyframes breathe3{from{opacity:.24}to{opacity:.42}}
 @media (prefers-reduced-motion:reduce){
   .blob{animation:none !important;transform:none !important;opacity:.5}
 }
