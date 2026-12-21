@@ -122,9 +122,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 /* Reduce-motion keeps the shape-shifting, just slower: it is a calm drift, not
    the kind of motion that setting is meant to remove. */
 @media (prefers-reduced-motion:reduce){
-  .b1{animation:morphA 150s linear infinite !important}
-  .b2{animation:morphB 170s linear infinite !important}
-  .b3{animation:morphA 200s linear infinite !important}
+  .b1{animation:morphA 90s linear infinite !important}
+  .b2{animation:morphB 105s linear infinite !important}
+  .b3{animation:morphA 120s linear infinite !important}
 }
 
 /* ---------- glass ---------- */
@@ -455,7 +455,7 @@ kbd{font-family:inherit;font-size:.72rem;padding:3px 8px;border-radius:7px;backg
   .tb-r{width:100%;justify-content:space-between}
   .exam-line{flex-wrap:wrap}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+@media (prefers-reduced-motion:reduce){*:not(.b1):not(.b2):not(.b3){animation:none !important;transition:none !important}}
 
 
 /* ================= light mode ================= */
