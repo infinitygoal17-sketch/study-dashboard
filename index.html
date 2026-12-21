@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-phase="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>جدول المذاكرة</title>
+<meta name="description" content="داشبورد جدول المذاكرة — تفسير، أدب، بلاغة، أحوال وميراث، دعوة، إنجليزي">
+<meta name="theme-color" content="#12060a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23180609'/%3E%3Cpath d='M14 20h14a6 6 0 0 1 6 6v22a6 6 0 0 0-6-6H14z' fill='%238d1b34'/%3E%3Cpath d='M50 20H36a6 6 0 0 0-6 6v22a6 6 0 0 1 6-6h14z' fill='%23c9a227'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+<div class="app">
+  <aside class="rail">
+    <div class="rail-logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 5.5A2.5 2.5 0 0 1 5.5 3H10a2 2 0 0 1 2 2v15a2 2 0 0 0-2-2H3z"/>
+        <path d="M21 5.5A2.5 2.5 0 0 0 18.5 3H14a2 2 0 0 0-2 2v15a2 2 0 0 1 2-2h7z"/>
+      </svg>
+    </div>
+    <nav class="rail-nav" aria-label="الأقسام">
+      <button class="rail-btn is-on" data-jump="sec-today" aria-label="النهاردة" title="النهاردة">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 3v3M16 3v3M3 10h18"/><path d="M9 15l2 2 4-4"/></svg>
+      </button>
+      <button class="rail-btn" data-jump="sec-plan" aria-label="الخطة" title="الخطة">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9.5h18M9 9.5V21M15 9.5V21"/></svg>
+      </button>
+      <button class="rail-btn" data-jump="sec-progress" aria-label="التقدم" title="التقدم">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      </button>
+      <button class="rail-btn" data-jump="sec-settings" aria-label="الإعدادات" title="الإعدادات">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.9 4.6 1.7 1.7 0 0 0 9.93 3V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09A1.7 1.7 0 0 0 20.96 10H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg>
+      </button>
+    </nav>
+    <div class="rail-foot"><span class="avatar">ع</span></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="tb-l">
+        <p class="eyebrow" id="greet">—</p>
+        <h1>جدول المذاكرة</h1>
+      </div>
+      <div class="tb-r">
+        <span class="daterange" id="dateRange">—</span>
+        <span class="clock" id="clock">—</span>
+      </div>
+    </header>
+
+    <section class="panel today glass" id="sec-today">
+      <div class="today-head">
+        <div class="today-l">
+          <p class="eyebrow">النهاردة</p>
+          <h2 id="todayTitle">—</h2>
+          <p class="sub" id="todaySub">—</p>
+          <div class="tags" id="todayTags"></div>
+        </div>
+        <div class="today-meter">
+          <b id="todayPct">0%</b>
+          <span>خلصت النهاردة</span>
+        </div>
+      </div>
+      <div id="behindSlot"></div>
+      <div class="today-items" id="todayItems"></div>
+    </section>
+
+    <section class="stats" id="stats"></section>
+
+    <section class="grid-2">
+      <div class="panel glass chart-panel">
+        <div class="panel-head">
+          <div><p class="eyebrow">الصفحات على مدار الخطة</p><h3>حركة المذاكرة</h3></div>
+          <div class="seg small" id="chartSeg">
+            <button data-range="day" class="is-on">يومي</button>
+            <button data-range="week">أسبوعي</button>
+            <button data-range="cum">تراكمي</button>
+          </div>
+        </div>
+        <div class="chart" id="chart"></div>
+        <div class="chart-labels" id="chartLabels"></div>
+        <div class="legend">
+          <span><i class="k wine"></i> المخطط</span>
+          <span><i class="k gold"></i> اللي خلصته</span>
+        </div>
+      </div>
+
+      <div class="panel glass ring-panel">
+        <div class="panel-head"><div><p class="eyebrow">التقدم الكلي</p><h3>الخطة كلها</h3></div></div>
+        <div class="big-ring" id="bigRing"></div>
+        <div class="ring-legend">
+          <div><b id="lgDone">0</b><span>صفحة خلصت</span></div>
+          <div><b id="lgLeft">0</b><span>صفحة فاضلة</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-progress">
+      <div class="sec-head"><h3>المواد</h3><p class="muted" id="subjNote"></p></div>
+      <div class="subj-grid" id="subjectList"></div>
+    </section>
+
+    <section class="grid-2 lower" id="sec-plan">
+      <div class="panel glass">
+        <div class="panel-head"><div><p class="eyebrow">آخر حركة</p><h3>النشاط</h3></div></div>
+        <div class="activity" id="activityList"></div>
+      </div>
+      <div class="panel glass table-panel">
+        <div class="panel-head">
+          <div><p class="eyebrow">الخطة يوم بيوم</p><h3>الجدول</h3></div>
+          <button class="ghost-btn" id="jumpToday">النهاردة</button>
+        </div>
+        <div class="table-wrap" id="tableWrap"></div>
+      </div>
+    </section>
+
+    <section id="sec-settings" class="settings">
+      <div class="sec-head"><h3>الإعدادات</h3><p class="muted">الجدول بيتوزّع على الوقت اللي انت حاططه.</p></div>
+      <div class="grid-2">
+        <div class="panel glass">
+          <h3>ساعات المذاكرة في اليوم</h3>
+          <div class="range-wrap">
+            <input type="range" id="hoursRange" min="1" max="10" step="0.5" value="4">
+            <output id="hoursOut">4 ساعات</output>
+          </div>
+          <div class="scale"><span>1</span><span>5</span><span>10</span></div>
+        </div>
+        <div class="panel glass">
+          <h3>سرعة المذاكرة</h3>
+          <p class="muted">بتظبط عدد الصفحات في الساعة.</p>
+          <div class="seg" id="paceSeg">
+            <button data-pace="light">هادية</button>
+            <button data-pace="steady">معتدلة</button>
+            <button data-pace="fast">سريعة</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel glass">
+        <h3>تواريخ الامتحانات</h3>
+        <p class="muted">التواريخ دي من جدول الكلية (الفترة الصباحية ١٠–١٢). عدّل أي تاريخ والجدول هيتبني من جديد على طول.</p>
+        <div class="exam-list" id="examList"></div>
+      </div>
+      <div class="grid-2">
+        <div class="panel glass">
+          <h3>الجدول</h3>
+          <p class="muted">لو فوّتت يوم، «لمّ الفوات» بياخد اللي فاضل ويوزّعه من النهاردة.</p>
+          <div class="btn-row">
+            <button class="btn" id="rebuildBtn">لمّ الفوات وأعد التوزيع</button>
+            <button class="btn danger" id="resetBtn">امسح كل حاجة وابدأ من جديد</button>
+          </div>
+        </div>
+        <div class="panel glass">
+          <h3>اختصارات الكيبورد</h3>
+          <ul class="keys">
+            <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd><span>تنقّل بين الأقسام</span></li>
+            <li><kbd>T</kbd><span>روح للنهاردة</span></li>
+            <li><kbd>Space</kbd><span>علّم على أول حاجة لسه مخلصة النهاردة</span></li>
+            <li><kbd>R</kbd><span>لمّ الفوات</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot" id="foot"></footer>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">المتصفح لازم يشغّل JavaScript.</p></noscript>
+<script src="plan.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
