@@ -17,6 +17,9 @@
 
   var state = null;
   var chartMode = 'day';
+  var PAGES = ['home', 'schedule', 'subjects', 'progress', 'settings'];
+  var PAGE_TITLES = { home: 'النهاردة', schedule: 'الجدول', subjects: 'المواد', progress: 'التقدم', settings: 'الإعدادات' };
+  var page = 'home';
 
   /* ---------- helpers ---------- */
   function todayISO() { return P.isoOf(new Date()); }
@@ -560,6 +563,12 @@
 
   function renderTable() {
     var today = todayISO();
+    document.getElementById('schedTitle').textContent = 'من ' + dateName(state.start) + ' لـ ' + dateName(planEnd());
+    var m = state.meta || {};
+    document.getElementById('schedNote').textContent =
+      state.plan.length + ' يوم · ' + state.hours + ' ساعات/يوم · ' +
+      'المنهج بيخلص ' + dateName(m.studyEnd) + ' · المراجعة الشاملة بتخلص ' + dateName(m.firstPassDone) +
+      ' · آخر امتحان ' + dateName(m.lastExam);
     var rows = '';
     state.plan.forEach(function (d) {
       var tick = d.items.filter(function (it) { return it.kind !== 'exam'; });
@@ -609,14 +618,11 @@
       if (bg) meta.setAttribute('content', bg);
     }
     renderTop();
-    renderToday();
-    renderStats();
-    renderChart();
-    renderRing();
-    renderSubjects();
-    renderActivity();
-    renderTable();
-    renderSettings();
+    if (page === 'home') { renderToday(); renderStats(); renderNext(); }
+    else if (page === 'schedule') renderTable();
+    else if (page === 'subjects') renderSubjects();
+    else if (page === 'progress') { renderRing(); renderChart(); renderActivity(); }
+    else if (page === 'settings') renderSettings();
     document.getElementById('foot').textContent =
       'الخطة: ' + dateName(state.start) + ' → ' + dateName(planEnd()) + ' · ' +
       P.totals().pagesTotal + ' صفحة + ' + P.ENGLISH_UNITS + ' وحدات إنجليزي · ' + state.hours + ' ساعات/يوم';
@@ -687,20 +693,50 @@
     render();
     toast('بدأنا من جديد');
   }
-  function jump(id) {
-    var el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    Array.prototype.forEach.call(document.querySelectorAll('.rail-btn'), function (b) {
-      b.classList.toggle('is-on', b.getAttribute('data-jump') === id);
+  function route(p) {
+    if (PAGES.indexOf(p) < 0) p = 'home';
+    page = p;
+    Array.prototype.forEach.call(document.querySelectorAll('.page'), function (s) {
+      s.classList.toggle('is-on', s.id === 'page-' + p);
     });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-page]'), function (b) {
+      b.classList.toggle('is-on', b.getAttribute('data-page') === p);
+    });
+    document.getElementById('pageTitle').textContent = PAGE_TITLES[p];
+    document.title = 'جدول المذاكرة · ' + PAGE_TITLES[p];
+    window.scrollTo(0, 0);
+    render();
+  }
+  function go(p) {
+    var want = '#/' + p;
+    if (location.hash === want) { route(p); return; }
+    location.hash = want;
+  }
+  function renderNext() {
+    var today = todayISO(), el = document.getElementById('nextList');
+    var upcoming = state.plan.filter(function (d) { return d.date > today; }).slice(0, 4);
+    if (!upcoming.length) {
+      el.innerHTML = '<p class="muted">مفيش أيام جاية — دي آخر صفحة في الخطة.</p>';
+      return;
+    }
+    el.innerHTML = upcoming.map(function (d) {
+      var tick = d.items.filter(function (it) { return it.kind !== 'exam'; });
+      var first = d.items.slice(0, 3).map(function (it) { return it.label; }).join(' · ');
+      return '<div class="next-row">' +
+        '<div class="next-date"><b>' + dayName(d.date) + '</b><span>' + dateName(d.date) + '</span></div>' +
+        '<div class="next-mid">' + dayBadge(d) + '<span class="next-items">' + esc(first) + '</span></div>' +
+        '<div class="next-load">' + (tick.length ? dur(d.minutes) : 'امتحان') + '</div>' +
+      '</div>';
+    }).join('');
   }
 
   /* ---------- events ---------- */
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t.closest) return;
-    var jb = t.closest('[data-jump]');
-    if (jb) { jump(jb.getAttribute('data-jump')); return; }
+    var nb = t.closest('[data-page]');
+    if (nb) { go(nb.getAttribute('data-page')); return; }
+    if (t.closest('#toSchedule')) { go('schedule'); return; }
     var seg = t.closest('[data-range]');
     if (seg) { chartMode = seg.getAttribute('data-range'); renderChart(); return; }
     var pace = t.closest('[data-pace]');
@@ -743,8 +779,8 @@
   document.addEventListener('keydown', function (e) {
     if (e.target.matches('input, textarea')) return;
     var k = e.key.toLowerCase();
-    if (k >= '1' && k <= '4') { jump(['sec-today', 'sec-plan', 'sec-progress', 'sec-settings'][+k - 1]); return; }
-    if (k === 't') { jump('sec-today'); return; }
+    if (k >= '1' && k <= '5') { go(PAGES[+k - 1]); return; }
+    if (k === 't') { go('home'); return; }
     if (k === 'r') { rebalance('لمّينا الفوات وأعدنا التوزيع'); return; }
     if (k === ' ') {
       var day = dayByDate(todayISO());
@@ -756,7 +792,10 @@
 
   /* ---------- boot ---------- */
   state = load();
-  render();
+  window.addEventListener('hashchange', function () {
+    route((location.hash || '').replace(/^#\/?/, ''));
+  });
+  route((location.hash || '').replace(/^#\/?/, '') || 'home');
   setInterval(function () {
     var phase = phaseFor(new Date().getHours());
     var d = todayISO();
