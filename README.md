@@ -1,46 +1,46 @@
 # Study dashboard · داشبورد جدول المذاكرة
 
-An interactive, date-aware study schedule for six subjects, built as a single static site (no build step).
+An interactive, date-aware study schedule built backwards from five exam dates. Single static site, no build step.
 
 ## What it does
 
-- **Today view** — what is on you today per subject, with the amount (pages / units) and a tick box for each item. Ticks are saved in `localStorage` and survive a reload.
-- **Schedule view** — the whole plan day by day, grouped into weeks, with past days marked as done or behind.
-- **Progress view** — pages done per subject against the total, plus overall progress and the countdown to the end of the plan.
-- **Settings** — study hours per day (1–10) and reading pace (light / steady / fast). Changing either re-lays the remaining work from today.
-- **Catch-up** — "لمّ الفوات" folds whatever is unfinished from past days back into the days ahead.
+- **Today panel** — what is on you today, per subject, with the amount (pages / units) and a tick for each item. Ticks are saved in `localStorage` and survive a reload.
+- **Three kinds of day, visibly different** — new material, mixed revision, and the dedicated run-in revision that belongs to the next exam only (nothing new on those days). Exam days are marked with the paper and its time.
+- **Stats** — subjects finished, pages left, today's items, streak.
+- **Chart** — study load across the plan (daily / weekly / cumulative), planned vs. done.
+- **Ring** — overall progress through the whole plan.
+- **Subject cards** — two bars each (study and revision), the exam date, the days left, and a red pill when a subject is falling behind its exam.
+- **Table** — the day-by-day schedule with a tick per item.
+- **Settings** — study hours per day, reading pace, and every exam date is editable (the plan re-lays itself out).
 
-## The plan it encodes
+## The content
 
-Six subjects, 215 pages + 6 English units:
+Six subjects: 215 pages + 6 English units.
 
-| Subject | Content | Pages |
-|---|---|---|
-| تفسير | سورة النور 26 · الحج والأحزاب 52 | 78 |
-| أدب | ملف الأدب | 40 |
-| بلاغة | ملف البلاغة | 37 |
-| أحوال وميراث | الأحوال والميراث | 52 |
-| دعوة | الدعوة | 8 |
-| إنجليزي | 6 units, one per day + repeated review | — |
+| Subject | Content | Pages | Exam |
+|---|---|---|---|
+| تفسير | سورة النور 26 · الحج والأحزاب 52 | 78 | 5 يناير |
+| أدب | ملف الأدب | 40 | 10 يناير |
+| بلاغة | ملف البلاغة | 37 | 10 يناير |
+| أحوال وميراث | الأحوال والميراث | 52 | 3 يناير |
+| دعوة | الدعوة | 8 | 12 يناير |
+| إنجليزي | 6 units, one a day + daily review | — | 14 يناير |
 
-Order and constraints (from the 21 Dec voice note):
+Order and constraints (21 Dec voice note): تفسير first and finished by 22 Dec; then أدب, then بلاغة, then ميراث; ميراث and دعوة start the following week (Saturday at the earliest); English runs alongside everything, one unit a day with repeated review.
 
-1. تفسير first and finished by 22 Dec: النور on 21 Dec, الحج والأحزاب on 22 Dec.
-2. Then أدب, then بلاغة, then ميراث.
-3. ميراث and دعوة start the following week — Saturday 26 Dec at the earliest, Sunday 27 Dec at the latest.
-4. English runs alongside everything, one unit a day from 21 Dec, with vocabulary + grammar review built into every later day.
+Deadlines: all new material finishes before the exams begin, a full revision pass over every subject finishes before the first paper, and the two days before each exam are that subject's revision only.
 
 ## Design
 
-- Burgundy and black, glassmorphism panels (`backdrop-filter` blur + translucent gradients).
+- Burgundy and black, glassmorphism panels, icon rail, stat tiles, soft shadows.
 - The palette shifts with the device clock: dawn, morning, noon, evening, night.
-- RTL Arabic, phone-first layout with a bottom tab bar under 720 px.
+- RTL Arabic, phone-first: the rail becomes a bottom bar under 860 px.
 
 ## Files
 
-- `index.html` — shell and views
+- `index.html` — shell
 - `styles.css` — palettes, glass, layout
-- `plan.js` — content model and the day-by-day generator (pure functions, also runnable in node)
+- `plan.js` — content model, exam dates, and the deadline-aware generator (pure functions, also runnable in node)
 - `app.js` — state, rendering, interactions
 
 ## Run locally
