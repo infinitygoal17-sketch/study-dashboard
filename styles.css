@@ -229,11 +229,14 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .stat{
   position:relative;overflow:hidden;padding:16px 18px;border-radius:22px;
-  background:linear-gradient(150deg, var(--c1), var(--c2));
   border:1px solid rgba(255,255,255,.14);
   box-shadow:0 16px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.18);
   backdrop-filter:blur(18px) saturate(150%);
 }
+.stat.s1{background:linear-gradient(150deg, rgba(168,40,69,.58), rgba(90,14,30,.58))}
+.stat.s2{background:linear-gradient(150deg, rgba(140,26,52,.58), rgba(60,10,22,.58))}
+.stat.s3{background:linear-gradient(150deg, rgba(201,162,39,.38), rgba(110,70,10,.48))}
+.stat.s4{background:linear-gradient(150deg, rgba(120,30,70,.55), rgba(50,8,26,.58))}
 .stat .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:1rem;
   background:rgba(255,255,255,.16);margin-bottom:12px}
 .stat b{display:block;font-size:1.55rem;font-weight:600;line-height:1.1}
@@ -459,7 +462,13 @@ html[data-theme="light"] .bg::after{opacity:.5;mix-blend-mode:multiply}
 html[data-theme="light"] .blob{opacity:.55;mix-blend-mode:multiply;filter:blur(80px)}
 html[data-theme="light"] .rail-btn.is-on{color:#fff}
 html[data-theme="light"] .tab.is-on{color:#fff}
-html[data-theme="light"] .stat{color:#fff}
+html[data-theme="light"] .stat{color:#fff;border-color:rgba(255,255,255,.35);box-shadow:0 14px 32px rgba(110,25,45,.20), inset 0 1px 0 rgba(255,255,255,.35)}
+html[data-theme="light"] .stat .ic{background:rgba(255,255,255,.22)}
+html[data-theme="light"] .stat span{color:rgba(255,255,255,.88)}
+html[data-theme="light"] .stat.s1{background:linear-gradient(150deg,#a42440,#6d1224)}
+html[data-theme="light"] .stat.s2{background:linear-gradient(150deg,#8f1e33,#5a0f1e)}
+html[data-theme="light"] .stat.s3{background:linear-gradient(150deg,#c9a227,#8a6508)}
+html[data-theme="light"] .stat.s4{background:linear-gradient(150deg,#7f1f4c,#4a0d24)}
 html[data-theme="light"] .mark{color:#ffe9b0}
 html[data-theme="light"] .exam-row{background:rgba(46,170,120,.13);border-color:rgba(30,140,95,.35)}
 html[data-theme="light"] .exam-time{color:#0f6b46;background:rgba(46,170,120,.16)}
