@@ -126,7 +126,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .panel h3{font-size:1rem;font-weight:600}
 .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:6px 4px 2px;flex-wrap:wrap}
 .sec-head h3{font-size:1.02rem;font-weight:600}
-.grid-2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+.grid-2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
 .lower{grid-template-columns:1fr 1.6fr}
 
 /* ---------- today ---------- */
