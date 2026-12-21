@@ -1,0 +1,338 @@
+/* Study plan engine: content model + deadline-aware day-by-day generator.
+   Pure functions, no DOM. Runs in the browser (window.PLAN) and in node (require). */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.PLAN = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var SUBJECTS = {
+    tafsir:  { id: 'tafsir',  name: 'تفسير',        short: 'تفسير',  icon: '📖', hue: 344, pph: 7  },
+    adab:    { id: 'adab',    name: 'أدب',           short: 'أدب',    icon: '📚', hue: 26,  pph: 9  },
+    balagha: { id: 'balagha', name: 'بلاغة',         short: 'بلاغة',  icon: '🪶', hue: 276, pph: 9  },
+    mirath:  { id: 'mirath',  name: 'أحوال وميراث',  short: 'ميراث',  icon: '⚖️', hue: 162, pph: 7  },
+    dawa:    { id: 'dawa',    name: 'دعوة',          short: 'دعوة',   icon: '🕌', hue: 45,  pph: 14 },
+    english: { id: 'english', name: 'إنجليزي',       short: 'إنجليزي', icon: '🔤', hue: 205, pph: 8  }
+  };
+  var SUBJECT_ORDER = ['tafsir', 'adab', 'balagha', 'mirath', 'dawa', 'english'];
+
+  /* Exam dates are data, not layout: edit them in the dashboard and everything re-lays out.
+     Defaults are read from the faculty timetable (morning session 10:00-12:00). */
+  var EXAM_DEFAULTS = [
+    { id: 'mirath',  name: 'أحوال شخصية',        date: '2027-01-03', time: '10:00', subjects: ['mirath'] },
+    { id: 'tafsir',  name: 'تفسير آيات الأحكام',  date: '2027-01-05', time: '10:00', subjects: ['tafsir'] },
+    { id: 'arabic',  name: 'قواعد اللغة العربية', date: '2027-01-10', time: '10:00', subjects: ['adab', 'balagha'] },
+    { id: 'dawa',    name: 'منهج الدعوة',         date: '2027-01-12', time: '10:00', subjects: ['dawa'] },
+    { id: 'english', name: 'اللغة الإنجليزية',    date: '2027-01-14', time: '10:00', subjects: ['english'] }
+  ];
+
+  var BLOCKS = [
+    { id: 'tafsir-nur',  subject: 'tafsir',  label: 'سورة النور',       pages: 26, fixed: '2026-12-21' },
+    { id: 'tafsir-hajj', subject: 'tafsir',  label: 'الحج + الأحزاب',   pages: 52, fixed: '2026-12-22' },
+    { id: 'adab',        subject: 'adab',    label: 'ملف الأدب',        pages: 40, track: 'seq', order: 1, start: '2026-12-23' },
+    { id: 'balagha',     subject: 'balagha', label: 'ملف البلاغة',      pages: 37, track: 'seq', order: 2 },
+    { id: 'mirath',      subject: 'mirath',  label: 'الأحوال والميراث', pages: 52, track: 'par', start: '2026-12-26' },
+    { id: 'dawa',        subject: 'dawa',    label: 'الدعوة',           pages: 8,  track: 'par', start: '2026-12-27' }
+  ];
+
+  var ENGLISH_UNITS = 6;
+  var START = '2026-12-21';
+  var PACE = { light: 0.8, steady: 1, fast: 1.25 };
+  var UNIT_MINUTES = 60;
+  var REV_FACTOR = 2.8;   /* revision runs faster than first study */
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function isoOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseISO(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(s, n) { var d = parseISO(s); d.setDate(d.getDate() + n); return isoOf(d); }
+  function diffDays(a, b) { return Math.round((parseISO(b) - parseISO(a)) / 86400000); }
+
+  function pph(subject, pace, mode) {
+    return SUBJECTS[subject].pph * pace * (mode === 'revise' ? REV_FACTOR : 1);
+  }
+  function minutesFor(subject, pages, pace, mode) {
+    return Math.round(pages / pph(subject, pace, mode) * 60);
+  }
+  function pagesFor(subject, minutes, pace, mode) {
+    return Math.max(0, Math.round(minutes / 60 * pph(subject, pace, mode)));
+  }
+
+  function examsMap(exams) {
+    var map = {};
+    (exams || EXAM_DEFAULTS).forEach(function (e) {
+      (e.subjects || [e.id]).forEach(function (s) {
+        map[s] = { id: e.id, name: e.name, date: e.date, time: e.time || '10:00' };
+      });
+    });
+    return map;
+  }
+
+  /* Split a day's spare minutes across the active page blocks.
+     A parallel block's weight is the pages/day it still needs before its exam,
+     so the nearest deadline wins the capacity when the day is tight. */
+  function allocate(pool, active, pace, mode) {
+    var got = {};
+    var remaining = pool;
+    var pass = 0;
+    while (remaining > 10 && pass++ < 4) {
+      var open = active.filter(function (b) { return b.left - (got[b.id] || 0) > 0; });
+      if (!open.length) break;
+      var tw = open.reduce(function (s, b) { return s + b.weight; }, 0);
+      var spent = 0;
+      for (var i = 0; i < open.length; i++) {
+        var b = open[i];
+        var share = remaining * b.weight / tw;
+        var capLeft = b.left - (got[b.id] || 0);
+        var pages = pagesFor(b.subject, share, pace, mode);
+        if (pages < 1) pages = share >= 12 ? 1 : 0;
+        if (pages > capLeft) pages = capLeft;
+        if (pages <= 0) continue;
+        got[b.id] = (got[b.id] || 0) + pages;
+        spent += minutesFor(b.subject, pages, pace, mode);
+      }
+      if (spent <= 0) break;
+      remaining -= spent;
+    }
+    var guard = 0;
+    while (guard++ < 40) {
+      var total = Object.keys(got).reduce(function (s, id) {
+        var b = active.filter(function (x) { return x.id === id; })[0];
+        return s + minutesFor(b.subject, got[id], pace, mode);
+      }, 0);
+      if (total <= pool + 8) break;
+      var biggest = Object.keys(got).sort(function (a, c) { return got[c] - got[a]; })[0];
+      if (!biggest || got[biggest] <= 1) break;
+      got[biggest] -= 1;
+    }
+    Object.keys(got).forEach(function (id) { if (got[id] <= 0) delete got[id]; });
+    return got;
+  }
+
+  /* opts: {from, hours, pace, blocks, units, doneUnits, exams}
+     Returns {days:[{date, items, minutes, cap, over, type}], meta:{...}} */
+  function generate(opts) {
+    var from = opts.from || START;
+    var hours = opts.hours || 4;
+    var pace = opts.pace || 1;
+    var cap = Math.round(hours * 60);
+    var exams = (opts.exams || EXAM_DEFAULTS).slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+    var exMap = examsMap(exams);
+    var lastExam = exams.reduce(function (m, e) { return e.date > m ? e.date : m; }, from);
+    var firstExam = exams.length ? exams[0].date : null;
+    var studyLimit = firstExam ? addDays(firstExam, -1) : lastExam;
+
+    var blocks = (opts.blocks || BLOCKS).map(function (b) {
+      var c = {};
+      for (var k in b) if (Object.prototype.hasOwnProperty.call(b, k)) c[k] = b[k];
+      c.left = b.pages != null ? b.pages : 0;
+      return c;
+    });
+    var unitsQueue = (opts.units || []).map(function (u) { return u.unit; });
+    var doneUnits = opts.doneUnits || 0;
+    var unitsPlaced = 0;
+
+    /* days reserved for the run-in to an exam, and the exam days themselves */
+    var runIn = {}, examDay = {};
+    exams.forEach(function (e) {
+      if (e.date >= from) examDay[e.date] = e;
+      [-2, -1].forEach(function (k) {
+        var iso = addDays(e.date, k);
+        if (iso < from || iso >= e.date) return;
+        (runIn[iso] = runIn[iso] || []).push(e);
+      });
+    });
+
+    /* revision bookkeeping */
+    var revTotal = {}, revTotalAll = 0;
+    SUBJECT_ORDER.forEach(function (s) {
+      var t = 0;
+      BLOCKS.forEach(function (b) { if (b.subject === s) t += b.pages; });
+      revTotal[s] = t; revTotalAll += t;
+    });
+    var revLeft = {}, revRound = 1, firstPassDone = null;
+    SUBJECT_ORDER.forEach(function (s) { revLeft[s] = revTotal[s]; });
+
+    var days = {};
+    function dayOf(iso) { return days[iso] || (days[iso] = { date: iso, items: [], minutes: 0 }); }
+
+    var d = from, guard = 0;
+    while (guard++ < 500 && d <= lastExam) {
+      var iso = d;
+
+      /* exam day (may also be the run-in day for the next paper) */
+      if (examDay[iso]) {
+        var e = examDay[iso], ed = dayOf(iso);
+        ed.items.push({ id: iso + '#exam-' + e.id, kind: 'exam', examId: e.id,
+                        subject: (e.subjects || [e.id])[0], label: 'امتحان ' + e.name,
+                        time: e.time || '10:00', amount: 0, minutes: 0 });
+        (runIn[iso] || []).forEach(function (re) {
+          var mm = Math.round(cap * 0.85);
+          ed.items.push({ id: iso + '#runin-' + re.id, kind: 'runin', examId: re.id,
+                          subject: (re.subjects || [re.id])[0], label: 'مراجعة ' + re.name,
+                          amount: 0, minutes: mm });
+          ed.minutes += mm;
+        });
+        d = addDays(d, 1); continue;
+      }
+
+      /* dedicated run-in days: that subject only, nothing new */
+      if (runIn[iso]) {
+        var rd = dayOf(iso);
+        runIn[iso].forEach(function (re) {
+          var mm = Math.round(cap * 0.85);
+          rd.items.push({ id: iso + '#runin-' + re.id, kind: 'runin', examId: re.id,
+                          subject: (re.subjects || [re.id])[0], label: 'مراجعة ' + re.name,
+                          amount: 0, minutes: mm });
+          rd.minutes += mm;
+        });
+        d = addDays(d, 1); continue;
+      }
+
+      var items = [], used = 0;
+
+      /* blocks pinned to a date by his own instruction (تفسير, done by 22 Dec) */
+      blocks.forEach(function (b) {
+        if (b.fixed === iso && b.left > 0) {
+          var fmin = minutesFor(b.subject, b.left, pace, 'study');
+          items.push({ id: iso + '#' + b.id, blockId: b.id, subject: b.subject, kind: 'pages',
+                       label: b.label, amount: b.left, minutes: fmin, fixed: true,
+                       late: !!(firstExam && iso > studyLimit) });
+          used += fmin; b.left = 0;
+        }
+      });
+
+      /* English: one unit per available day, then review every day */
+      var before = doneUnits + unitsPlaced;
+      if (unitsQueue.length) {
+        var u = unitsQueue.shift();
+        unitsPlaced++;
+        items.push({ id: iso + '#eng-u' + u, blockId: 'eng-u' + u, subject: 'english', kind: 'unit',
+                     label: 'Unit ' + u, amount: 1, unit: u, minutes: UNIT_MINUTES });
+        used += UNIT_MINUTES;
+      }
+      var reviewMin = before >= ENGLISH_UNITS ? 15 : (before > 0 ? Math.min(30, 10 * before) : 0);
+      if (reviewMin > 0) {
+        items.push({ id: iso + '#eng-review', blockId: 'eng-review', subject: 'english', kind: 'review',
+                     label: 'مراجعة إنجليزي', amount: 0, units: Math.min(before, ENGLISH_UNITS), minutes: reviewMin });
+        used += reviewMin;
+      }
+
+      var pool = cap - used;
+      var pagesLeft = blocks.some(function (b) { return b.left > 0; });
+
+      if (pagesLeft) {
+        /* --- new material --- */
+        var round = 0;
+        while (pool > 10 && round++ < 4) {
+          var active = blocks.filter(function (b) {
+            if (b.left <= 0 || b.fixed) return false;
+            if (b.start && b.start > iso) return false;
+            if (b.track === 'seq') {
+              return !blocks.some(function (o) { return o.track === 'seq' && o.order < b.order && o.left > 0; });
+            }
+            return true;
+          });
+          if (!active.length) break;
+          active.forEach(function (b) {
+            if (b.track === 'seq') { b.weight = 2; return; }
+            var ex = exMap[b.subject];
+            var daysLeft = ex ? Math.max(1, diffDays(iso, ex.date)) : 20;
+            b.weight = Math.max(1, Math.min(12, b.left / daysLeft));
+          });
+          var got = allocate(pool, active, pace, 'study');
+          var spent = 0;
+          Object.keys(got).forEach(function (id) {
+            var b = blocks.filter(function (x) { return x.id === id; })[0];
+            var pages = got[id], mins = minutesFor(b.subject, pages, pace, 'study');
+            b.left -= pages; spent += mins;
+            var existing = items.filter(function (it) { return it.id === iso + '#' + b.id; })[0];
+            if (existing) { existing.amount += pages; existing.minutes += mins; }
+            else items.push({ id: iso + '#' + b.id, blockId: b.id, subject: b.subject, kind: 'pages',
+                              label: b.label, amount: pages, minutes: mins,
+                              late: !!(firstExam && iso > studyLimit) });
+          });
+          if (spent <= 0) break;
+          used += spent; pool -= spent;
+        }
+      } else if (pool > 10) {
+        /* --- mixed revision across all subjects --- */
+        if (SUBJECT_ORDER.every(function (s) { return revLeft[s] <= 0; })) {
+          revRound++;
+          SUBJECT_ORDER.forEach(function (s) { revLeft[s] = revTotal[s]; });
+        }
+        var rActive = SUBJECT_ORDER.filter(function (s) { return revLeft[s] > 0; })
+          .map(function (s) { return { id: s, subject: s, left: revLeft[s], weight: revLeft[s] }; });
+        var rGot = allocate(pool, rActive, pace, 'revise');
+        var rSpent = 0;
+        Object.keys(rGot).forEach(function (sid) {
+          var pages = rGot[sid], mins = minutesFor(sid, pages, pace, 'revise');
+          revLeft[sid] -= pages; rSpent += mins;
+          items.push({ id: iso + '#mix-' + sid, blockId: 'mix-' + sid, subject: sid, kind: 'mixed',
+                       label: 'مراجعة ' + SUBJECTS[sid].name, amount: pages, minutes: mins, round: revRound });
+        });
+        used += rSpent; pool -= rSpent;
+        if (revRound === 1 && !firstPassDone && SUBJECT_ORDER.every(function (s) { return revLeft[s] <= 0; })) {
+          firstPassDone = iso;
+        }
+      }
+
+      if (items.length) {
+        var dayObj = dayOf(iso);
+        dayObj.items = dayObj.items.concat(items);
+        dayObj.minutes += used;
+      }
+      d = addDays(d, 1);
+    }
+
+    var out = Object.keys(days).sort().map(function (iso) {
+      var dd = days[iso];
+      dd.cap = cap;
+      dd.over = dd.minutes > cap + 6;
+      dd.type = dd.items.some(function (i) { return i.kind === 'exam'; }) ? 'exam'
+        : dd.items.some(function (i) { return i.kind === 'runin'; }) ? 'runin'
+        : dd.items.some(function (i) { return i.kind === 'pages' || i.kind === 'unit'; }) ? 'new'
+        : dd.items.some(function (i) { return i.kind === 'mixed'; }) ? 'mixed' : 'rest';
+      return dd;
+    });
+
+    var studyEnd = null;
+    out.forEach(function (dd) {
+      dd.items.forEach(function (it) {
+        if (it.kind === 'pages' || it.kind === 'unit') {
+          if (!studyEnd || dd.date > studyEnd) studyEnd = dd.date;
+        }
+      });
+    });
+
+    return {
+      days: out,
+      meta: {
+        firstExam: firstExam, lastExam: lastExam, studyLimit: studyLimit,
+        studyEnd: studyEnd, firstPassDone: firstPassDone,
+        revTotal: revTotal, revTotalAll: revTotalAll, revRounds: revRound
+      }
+    };
+  }
+
+  function initialUnits(start) {
+    var out = [];
+    for (var i = 1; i <= ENGLISH_UNITS; i++) out.push({ unit: i, date: addDays(start || START, i - 1) });
+    return out;
+  }
+  function totals() {
+    var pages = {};
+    BLOCKS.forEach(function (b) { pages[b.subject] = (pages[b.subject] || 0) + b.pages; });
+    var all = 0;
+    SUBJECT_ORDER.forEach(function (s) { all += pages[s] || 0; });
+    return { pages: pages, pagesTotal: all, unitsTotal: ENGLISH_UNITS };
+  }
+
+  return {
+    SUBJECTS: SUBJECTS, SUBJECT_ORDER: SUBJECT_ORDER, BLOCKS: BLOCKS,
+    EXAM_DEFAULTS: EXAM_DEFAULTS, ENGLISH_UNITS: ENGLISH_UNITS, START: START,
+    PACE: PACE, UNIT_MINUTES: UNIT_MINUTES, REV_FACTOR: REV_FACTOR,
+    generate: generate, initialUnits: initialUnits, totals: totals, examsMap: examsMap, pph: pph,
+    addDays: addDays, parseISO: parseISO, isoOf: isoOf, diffDays: diffDays, minutesFor: minutesFor
+  };
+});
