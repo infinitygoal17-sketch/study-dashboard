@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<script>try{var t=localStorage.getItem("study.theme");if(t==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}</script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
@@ -47,7 +48,7 @@
         <span class="nav-lbl">الإعدادات</span>
       </button>
     </nav>
-    <div class="rail-foot"><span class="avatar">ع</span></div>
+    <div class="rail-foot"><button class="account-btn is-out" id="accountBtn" aria-label="الحساب" title="الحساب"></button></div>
   </aside>
 
   <main class="main">
@@ -57,6 +58,8 @@
         <h1 id="pageTitle">جدول المذاكرة</h1>
       </div>
       <div class="tb-r">
+        <button class="account-btn is-out" id="accountBtnTop" aria-label="الحساب" title="الحساب"></button>
+        <button class="theme-btn" id="themeBtn" aria-label="تبديل الوضع" title="الوضع الفاتح/الداكن"></button>
         <span class="daterange" id="dateRange">—</span>
         <span class="clock" id="clock">—</span>
       </div>
@@ -173,9 +176,23 @@
       </div>
 
       <div class="panel glass">
+        <h3>المظهر</h3>
+        <p class="muted">الداكن هو الأساسي، والفاتح بنفس هوية البرغندي والأسود.</p>
+        <div class="seg" id="themeSeg">
+          <button data-theme="dark">داكن</button>
+          <button data-theme="light">فاتح</button>
+        </div>
+      </div>
+
+      <div class="panel glass">
         <h3>تواريخ الامتحانات</h3>
         <p class="muted">التواريخ دي من جدول الكلية (الفترة الصباحية ١٠–١٢). عدّل أي تاريخ والجدول هيتبني من جديد على طول.</p>
         <div class="exam-list" id="examList"></div>
+      </div>
+
+      <div class="panel glass" id="accountCard">
+        <h3>الحساب</h3>
+        <div id="accountCardBody"></div>
       </div>
 
       <div class="grid-2">
@@ -203,8 +220,16 @@
   </main>
 </div>
 
+<div class="sheet-back" id="sheetBack"></div>
+<div class="sheet" id="accountSheet" aria-hidden="true">
+  <button class="sheet-close" id="sheetClose" aria-label="إغلاق">✕</button>
+  <div id="sheetBody"></div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:24px">المتصفح لازم يشغّل JavaScript.</p></noscript>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" defer></script>
+<script src="auth.js" defer></script>
 <script src="plan.js"></script>
 <script src="app.js"></script>
 </body>
