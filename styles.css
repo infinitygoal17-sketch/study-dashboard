@@ -73,11 +73,43 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   background-image:radial-gradient(var(--dots) 1px, transparent 1px);
   background-size:3px 3px; opacity:.3; mix-blend-mode:overlay;
 }
-.blob{position:absolute;border-radius:50%;filter:blur(72px);opacity:.55;mix-blend-mode:screen;will-change:transform}
-.b1{width:54vmax;height:54vmax;background:var(--glowA);top:-20vmax;right:-14vmax;animation:drift 28s ease-in-out infinite alternate}
-.b2{width:46vmax;height:46vmax;background:var(--glowB);bottom:-18vmax;left:-12vmax;animation:drift 38s ease-in-out infinite alternate-reverse}
-.b3{width:32vmax;height:32vmax;background:var(--glowC);top:42%;left:44%;opacity:.45;animation:drift 48s ease-in-out infinite alternate}
-@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(4vmax,-4vmax,0) scale(1.15)}}
+.blob{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;
+  will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
+.b1{width:68vmax;height:68vmax;top:-30vmax;right:-24vmax;opacity:.55;
+  background:radial-gradient(circle at 50% 50%, var(--glowA) 0%, transparent 72%);
+  animation:drift1 78s cubic-bezier(.45,.05,.55,.95) infinite alternate,
+            breathe1 104s ease-in-out infinite alternate}
+.b2{width:60vmax;height:60vmax;bottom:-28vmax;left:-20vmax;opacity:.50;
+  background:radial-gradient(circle at 50% 50%, var(--glowB) 0%, transparent 74%);
+  animation:drift2 96s cubic-bezier(.45,.05,.55,.95) infinite alternate,
+            breathe2 128s ease-in-out infinite alternate}
+.b3{width:44vmax;height:44vmax;top:34%;left:38%;opacity:.30;
+  background:radial-gradient(circle at 50% 50%, var(--glowC) 0%, transparent 70%);
+  animation:drift3 118s cubic-bezier(.45,.05,.55,.95) infinite alternate,
+            breathe3 142s ease-in-out infinite alternate}
+@keyframes drift1{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  30%{transform:translate3d(-4vmax,3vmax,0) scale(1.06)}
+  62%{transform:translate3d(2vmax,6vmax,0) scale(1.02)}
+  100%{transform:translate3d(6vmax,2vmax,0) scale(1.08)}
+}
+@keyframes drift2{
+  0%{transform:translate3d(0,0,0) scale(1.04)}
+  34%{transform:translate3d(5vmax,-3vmax,0) scale(1)}
+  68%{transform:translate3d(2vmax,-6vmax,0) scale(1.07)}
+  100%{transform:translate3d(-3vmax,-2vmax,0) scale(1.02)}
+}
+@keyframes drift3{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  40%{transform:translate3d(3vmax,-4vmax,0) scale(1.09)}
+  100%{transform:translate3d(-4vmax,3vmax,0) scale(1.03)}
+}
+@keyframes breathe1{from{opacity:.44}to{opacity:.62}}
+@keyframes breathe2{from{opacity:.62}to{opacity:.42}}
+@keyframes breathe3{from{opacity:.22}to{opacity:.38}}
+@media (prefers-reduced-motion:reduce){
+  .blob{animation:none !important;transform:none !important;opacity:.5}
+}
 
 /* ---------- glass ---------- */
 .glass{
@@ -459,7 +491,7 @@ html[data-theme="light"] .bg{
     linear-gradient(165deg, var(--bg0), #fffaf9 92%);
 }
 html[data-theme="light"] .bg::after{opacity:.5;mix-blend-mode:multiply}
-html[data-theme="light"] .blob{opacity:.55;mix-blend-mode:multiply;filter:blur(80px)}
+html[data-theme="light"] .blob{mix-blend-mode:multiply}
 html[data-theme="light"] .rail-btn.is-on{color:#fff}
 html[data-theme="light"] .tab.is-on{color:#fff}
 html[data-theme="light"] .stat{color:#fff;border-color:rgba(255,255,255,.35);box-shadow:0 14px 32px rgba(110,25,45,.20), inset 0 1px 0 rgba(255,255,255,.35)}
