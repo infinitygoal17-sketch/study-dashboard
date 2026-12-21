@@ -443,13 +443,13 @@
     var doneToday = items.filter(function (it) { return state.done[it.id]; }).length;
     var st = streak();
     var cards = [
-      { c1: 'rgba(168,40,69,.55)', c2: 'rgba(90,14,30,.55)', icon: '📚', num: subsDone + '/' + P.SUBJECT_ORDER.length, label: 'مواد خلصت' },
-      { c1: 'rgba(140,26,52,.55)', c2: 'rgba(60,10,22,.55)', icon: '📄', num: (tot.pagesTotal - pagesDone), label: 'صفحة فاضلة' },
-      { c1: 'rgba(201,162,39,.35)', c2: 'rgba(110,70,10,.45)', icon: '✅', num: doneToday + '/' + items.length, label: 'عناصر النهاردة' },
-      { c1: 'rgba(120,30,70,.5)', c2: 'rgba(50,8,26,.55)', icon: '🔥', num: st, label: 'يوم ورا بعض' }
+      { cls: 's1', icon: '📚', num: subsDone + '/' + P.SUBJECT_ORDER.length, label: 'مواد خلصت' },
+      { cls: 's2', icon: '📄', num: (tot.pagesTotal - pagesDone), label: 'صفحة فاضلة' },
+      { cls: 's3', icon: '✅', num: doneToday + '/' + items.length, label: 'عناصر النهاردة' },
+      { cls: 's4', icon: '🔥', num: st, label: 'يوم ورا بعض' }
     ];
     document.getElementById('stats').innerHTML = cards.map(function (c) {
-      return '<div class="stat" style="--c1:' + c.c1 + ';--c2:' + c.c2 + '">' +
+      return '<div class="stat ' + c.cls + '">' +
         '<div class="ic">' + c.icon + '</div>' +
         '<b>' + c.num + '</b><span>' + c.label + '</span></div>';
     }).join('');
