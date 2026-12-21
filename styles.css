@@ -85,36 +85,38 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   will-change:transform;backface-visibility:hidden;
   contain:layout paint style;
 }
-.b1{width:62vmax;height:62vmax;top:-24vmax;right:-18vmax;
+.b1{width:52vmax;height:52vmax;top:-16vmax;right:-12vmax;
   background:
-    radial-gradient(ellipse 34% 26% at 40% 44%, rgba(255,150,180,.30) 0%, rgba(255,150,180,.26) 42%, transparent 78%),
-    radial-gradient(ellipse 30% 22% at 62% 58%, var(--glowA) 0%, var(--glowA) 40%, transparent 76%),
-    radial-gradient(ellipse 40% 30% at 50% 50%, var(--glowA) 0%, var(--glowA) 38%, transparent 74%);
+    radial-gradient(ellipse 30% 22% at 38% 42%, rgba(255,150,180,.34) 0%, rgba(255,150,180,.28) 40%, transparent 76%),
+    radial-gradient(ellipse 26% 19% at 64% 58%, var(--glowA) 0%, var(--glowA) 42%, transparent 74%),
+    radial-gradient(ellipse 36% 27% at 50% 50%, var(--glowA) 0%, var(--glowA) 40%, transparent 72%);
   animation:morphA 72s linear infinite}
-.b2{width:58vmax;height:58vmax;bottom:-24vmax;left:-16vmax;
+.b2{width:48vmax;height:48vmax;bottom:-16vmax;left:-12vmax;
   background:
-    radial-gradient(ellipse 32% 24% at 60% 40%, rgba(255,175,150,.22) 0%, rgba(255,175,150,.18) 42%, transparent 78%),
-    radial-gradient(ellipse 28% 21% at 40% 62%, var(--glowB) 0%, var(--glowB) 40%, transparent 76%),
-    radial-gradient(ellipse 38% 29% at 50% 50%, var(--glowB) 0%, var(--glowB) 38%, transparent 74%);
+    radial-gradient(ellipse 28% 21% at 62% 40%, rgba(255,175,150,.26) 0%, rgba(255,175,150,.20) 40%, transparent 76%),
+    radial-gradient(ellipse 24% 18% at 38% 62%, var(--glowB) 0%, var(--glowB) 42%, transparent 74%),
+    radial-gradient(ellipse 34% 26% at 50% 50%, var(--glowB) 0%, var(--glowB) 40%, transparent 72%);
   animation:morphB 88s linear infinite}
-.b3{width:42vmax;height:42vmax;top:38%;left:44%;opacity:.4;
+.b3{width:36vmax;height:36vmax;top:40%;left:46%;opacity:.42;
   background:
-    radial-gradient(ellipse 34% 24% at 44% 46%, var(--glowC) 0%, var(--glowC) 38%, transparent 74%),
-    radial-gradient(ellipse 40% 28% at 50% 50%, var(--glowC) 0%, var(--glowC) 36%, transparent 72%);
+    radial-gradient(ellipse 30% 22% at 44% 46%, var(--glowC) 0%, var(--glowC) 40%, transparent 74%),
+    radial-gradient(ellipse 36% 26% at 50% 50%, var(--glowC) 0%, var(--glowC) 38%, transparent 72%);
   animation:morphA 120s linear infinite}
 @keyframes morphA{
-  0%  {transform:rotate(0deg)   scale(1)}
-  25% {transform:rotate(90deg)  scale(1.04)}
-  50% {transform:rotate(180deg) scale(1)}
-  75% {transform:rotate(270deg) scale(1.05)}
-  100%{transform:rotate(360deg) scale(1)}
+  0%  {transform:rotate(0deg)   skew(0deg,0deg)     scale(1,1)}
+  20% {transform:rotate(72deg)  skew(7deg,-4deg)    scale(1.06,.95)}
+  40% {transform:rotate(144deg) skew(-3deg,5deg)    scale(.97,1.05)}
+  60% {transform:rotate(216deg) skew(5deg,3deg)     scale(1.04,.98)}
+  80% {transform:rotate(288deg) skew(-6deg,-3deg)   scale(.98,1.04)}
+  100%{transform:rotate(360deg) skew(0deg,0deg)     scale(1,1)}
 }
 @keyframes morphB{
-  0%  {transform:rotate(360deg) scale(1.02)}
-  25% {transform:rotate(270deg) scale(1)}
-  50% {transform:rotate(180deg) scale(1.05)}
-  75% {transform:rotate(90deg)  scale(1.01)}
-  100%{transform:rotate(0deg)   scale(1.02)}
+  0%  {transform:rotate(360deg) skew(0deg,0deg)     scale(1.02,.99)}
+  20% {transform:rotate(288deg) skew(-6deg,4deg)    scale(.97,1.05)}
+  40% {transform:rotate(216deg) skew(4deg,-5deg)    scale(1.05,.96)}
+  60% {transform:rotate(144deg) skew(-4deg,-3deg)   scale(.99,1.03)}
+  80% {transform:rotate(72deg)  skew(6deg,4deg)     scale(1.03,.97)}
+  100%{transform:rotate(0deg)   skew(0deg,0deg)     scale(1.02,.99)}
 }
 
 /* Reduce-motion keeps the shape-shifting, just slower: it is a calm drift, not
