@@ -85,22 +85,22 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   will-change:transform;backface-visibility:hidden;
   contain:layout paint style;
 }
-.b1{width:72vmax;height:72vmax;top:-32vmax;right:-24vmax;
+.b1{width:62vmax;height:62vmax;top:-24vmax;right:-18vmax;
   background:
-    radial-gradient(ellipse 34% 22% at 38% 42%, rgba(255,155,185,.26), transparent 66%),
-    radial-gradient(ellipse 30% 20% at 63% 58%, var(--glowA), transparent 68%),
-    radial-gradient(ellipse 44% 30% at 50% 50%, var(--glowA), transparent 72%);
+    radial-gradient(ellipse 34% 26% at 40% 44%, rgba(255,150,180,.30) 0%, rgba(255,150,180,.26) 42%, transparent 78%),
+    radial-gradient(ellipse 30% 22% at 62% 58%, var(--glowA) 0%, var(--glowA) 40%, transparent 76%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, var(--glowA) 0%, var(--glowA) 38%, transparent 74%);
   animation:morphA 72s linear infinite}
-.b2{width:66vmax;height:66vmax;bottom:-30vmax;left:-22vmax;
+.b2{width:58vmax;height:58vmax;bottom:-24vmax;left:-16vmax;
   background:
-    radial-gradient(ellipse 32% 21% at 60% 40%, rgba(255,175,150,.20), transparent 66%),
-    radial-gradient(ellipse 28% 19% at 40% 60%, var(--glowB), transparent 68%),
-    radial-gradient(ellipse 42% 29% at 50% 50%, var(--glowB), transparent 72%);
+    radial-gradient(ellipse 32% 24% at 60% 40%, rgba(255,175,150,.22) 0%, rgba(255,175,150,.18) 42%, transparent 78%),
+    radial-gradient(ellipse 28% 21% at 40% 62%, var(--glowB) 0%, var(--glowB) 40%, transparent 76%),
+    radial-gradient(ellipse 38% 29% at 50% 50%, var(--glowB) 0%, var(--glowB) 38%, transparent 74%);
   animation:morphB 88s linear infinite}
-.b3{width:46vmax;height:46vmax;top:36%;left:42%;opacity:.45;
+.b3{width:42vmax;height:42vmax;top:38%;left:44%;opacity:.4;
   background:
-    radial-gradient(ellipse 34% 24% at 44% 46%, var(--glowC), transparent 68%),
-    radial-gradient(ellipse 40% 28% at 50% 50%, var(--glowC), transparent 72%);
+    radial-gradient(ellipse 34% 24% at 44% 46%, var(--glowC) 0%, var(--glowC) 38%, transparent 74%),
+    radial-gradient(ellipse 40% 28% at 50% 50%, var(--glowC) 0%, var(--glowC) 36%, transparent 72%);
   animation:morphA 120s linear infinite}
 @keyframes morphA{
   0%  {transform:rotate(0deg)   scale(1)}
