@@ -37,9 +37,14 @@ Order and constraints (21 Dec voice note): تفسير first and finished by 22 D
 
 Deadlines: all new material finishes before the exams begin, a full revision pass over every subject finishes before the first paper, and the two days before each exam are that subject's revision only.
 
+## Accounts
+
+Anyone can sign in with Google (top-right button, or the avatar in the rail, or the account card in Settings). The sign-in runs on the same Supabase project as the MedKey students dashboard, with the Google provider, and each person's dashboard state is one row in `public.study_progress` guarded by row-level security: a user can only read and write their own row. Signed out, the dashboard still works and keeps progress in that browser's `localStorage`; signing in for the first time adopts that local progress and then syncs it.
+
 ## Design
 
 - Burgundy and black, glassmorphism panels, icon rail, stat tiles, soft shadows.
+- Two themes: the dark one is the default, and a light variant keeps the same burgundy identity. Both still shift with the time of day. The toggle sits in the top bar and in Settings, and the choice follows the account.
 - The palette shifts with the device clock: dawn, morning, noon, evening, night.
 - RTL Arabic, phone-first: the rail becomes a bottom bar under 860 px.
 
@@ -49,6 +54,7 @@ Deadlines: all new material finishes before the exams begin, a full revision pas
 - `styles.css` — palettes, glass, layout
 - `plan.js` — content model, exam dates, and the deadline-aware generator (pure functions, also runnable in node)
 - `app.js` — state, rendering, interactions
+- `auth.js` — Google sign-in and per-user sync
 
 ## Run locally
 
