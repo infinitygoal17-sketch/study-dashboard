@@ -132,15 +132,30 @@
     var doneUnits = opts.doneUnits || 0;
     var unitsPlaced = 0;
 
-    /* days reserved for the run-in to an exam, and the exam days themselves */
-    var runIn = {}, examDay = {};
-    exams.forEach(function (e) {
+    /* Day types driven by the exam calendar:
+       - exam days: the paper only, nothing else scheduled that day
+       - run-in days (-2, -1 before the FIRST paper): that paper's subject only
+       - focus days: from the day after a paper to the day before the next one, that
+         next paper's subject(s) only, so every gap belongs to the paper it precedes
+       - every other day before the first paper: new material, then one revision pass
+         over all the subjects that still have a paper ahead of them. */
+    var runIn = {}, examDay = {}, focus = {};
+    exams.forEach(function (e, idx) {
       if (e.date >= from) examDay[e.date] = e;
-      [-2, -1].forEach(function (k) {
-        var iso = addDays(e.date, k);
-        if (iso < from || iso >= e.date) return;
-        (runIn[iso] = runIn[iso] || []).push(e);
-      });
+      if (idx === 0) {
+        [-2, -1].forEach(function (k) {
+          var iso = addDays(e.date, k);
+          if (iso < from || iso >= e.date) return;
+          (runIn[iso] = runIn[iso] || []).push(e);
+        });
+        return;
+      }
+      var gap = addDays(exams[idx - 1].date, 1);
+      var stop = 0;
+      while (gap < e.date && stop++ < 60) {
+        if (gap >= from && !examDay[gap]) focus[gap] = e;
+        gap = addDays(gap, 1);
+      }
     });
 
     /* revision bookkeeping */
@@ -156,27 +171,67 @@
     var days = {};
     function dayOf(iso) { return days[iso] || (days[iso] = { date: iso, items: [], minutes: 0 }); }
 
+    /* a subject is out of the plan for good once its paper is written */
+    function aliveOn(s, iso) {
+      var ex = exMap[s];
+      return !ex || ex.date >= iso;
+    }
+
     var d = from, guard = 0;
     while (guard++ < 500 && d <= lastExam) {
       var iso = d;
 
-      /* exam day (may also be the run-in day for the next paper) */
+      /* exam day: the paper only */
       if (examDay[iso]) {
         var e = examDay[iso], ed = dayOf(iso);
         ed.items.push({ id: iso + '#exam-' + e.id, kind: 'exam', examId: e.id,
                         subject: (e.subjects || [e.id])[0], label: 'امتحان ' + e.name,
                         time: e.time || '10:00', amount: 0, minutes: 0 });
-        (runIn[iso] || []).forEach(function (re) {
-          var mm = Math.round(cap * 0.85);
-          ed.items.push({ id: iso + '#runin-' + re.id, kind: 'runin', examId: re.id,
-                          subject: (re.subjects || [re.id])[0], label: 'مراجعة ' + re.name,
-                          amount: 0, minutes: mm });
-          ed.minutes += mm;
-        });
         d = addDays(d, 1); continue;
       }
 
-      /* dedicated run-in days: that subject only, nothing new */
+      /* focus days between two papers: the next paper's subjects only */
+      if (focus[iso]) {
+        var fe = focus[iso], fsubs = (fe.subjects || [fe.id]).filter(function (s) { return aliveOn(s, iso); });
+        var fd = dayOf(iso), fcap = Math.round(cap * 0.9);
+        var pend = blocks.filter(function (b) { return fsubs.indexOf(b.subject) >= 0 && b.left > 0; });
+        if (pend.length) {
+          /* anything still unstudied for this paper comes first */
+          pend.forEach(function (b) {
+            var share = fcap / pend.length;
+            var pages = Math.min(b.left, pagesFor(b.subject, share, pace, 'study'));
+            if (pages <= 0) return;
+            var mins = minutesFor(b.subject, pages, pace, 'study');
+            b.left -= pages;
+            fd.items.push({ id: iso + '#' + b.id, blockId: b.id, subject: b.subject, kind: 'pages',
+                            label: b.label, amount: pages, minutes: mins,
+                            late: !!(firstExam && iso > studyLimit) });
+          });
+        } else if (fsubs.length) {
+          var ftot = fsubs.reduce(function (s, x) { return s + (revTotal[x] || 0); }, 0) || 1;
+          fsubs.forEach(function (s) {
+            if (s === 'english') {
+              /* English is counted in units, not pages: give it a revision session */
+              var em = Math.min(fcap, 90);
+              fd.items.push({ id: iso + '#focus-eng', blockId: 'focus-eng', subject: 'english', kind: 'runin',
+                              examId: fe.id, label: 'مراجعة إنجليزي', amount: 0,
+                              units: doneUnits + unitsPlaced, minutes: em });
+              return;
+            }
+            var share = fcap * ((revTotal[s] || 0) / ftot);
+            /* one full pass of the file per day: revision, not a page-count race */
+            var pages = Math.min(pagesFor(s, share, pace, 'revise'), revTotal[s] || 0);
+            if (pages <= 0) return;
+            fd.items.push({ id: iso + '#focus-' + s, blockId: 'focus-' + s, subject: s, kind: 'runin',
+                            examId: fe.id, label: 'مراجعة ' + SUBJECTS[s].name,
+                            amount: pages, minutes: minutesFor(s, pages, pace, 'revise') });
+          });
+        }
+        fd.minutes = fd.items.reduce(function (s, it) { return s + it.minutes; }, 0);
+        d = addDays(d, 1); continue;
+      }
+
+      /* dedicated run-in days before the first paper: that subject only */
       if (runIn[iso]) {
         var rd = dayOf(iso);
         runIn[iso].forEach(function (re) {
@@ -202,16 +257,17 @@
         }
       });
 
-      /* English: one unit per available day, then review every day */
+      /* English: one unit per available day, then review every day until its paper */
+      var engAlive = aliveOn('english', iso);
       var before = doneUnits + unitsPlaced;
-      if (unitsQueue.length) {
+      if (engAlive && unitsQueue.length) {
         var u = unitsQueue.shift();
         unitsPlaced++;
         items.push({ id: iso + '#eng-u' + u, blockId: 'eng-u' + u, subject: 'english', kind: 'unit',
                      label: 'Unit ' + u, amount: 1, unit: u, minutes: UNIT_MINUTES });
         used += UNIT_MINUTES;
       }
-      var reviewMin = before >= ENGLISH_UNITS ? 15 : (before > 0 ? Math.min(30, 10 * before) : 0);
+      var reviewMin = engAlive ? (before >= ENGLISH_UNITS ? 15 : (before > 0 ? Math.min(30, 10 * before) : 0)) : 0;
       if (reviewMin > 0) {
         items.push({ id: iso + '#eng-review', blockId: 'eng-review', subject: 'english', kind: 'review',
                      label: 'مراجعة إنجليزي', amount: 0, units: Math.min(before, ENGLISH_UNITS), minutes: reviewMin });
@@ -219,7 +275,7 @@
       }
 
       var pool = cap - used;
-      var pagesLeft = blocks.some(function (b) { return b.left > 0; });
+      var pagesLeft = blocks.some(function (b) { return b.left > 0 && aliveOn(b.subject, iso); });
 
       if (pagesLeft) {
         /* --- new material --- */
@@ -227,6 +283,7 @@
         while (pool > 10 && round++ < 4) {
           var active = blocks.filter(function (b) {
             if (b.left <= 0 || b.fixed) return false;
+            if (!aliveOn(b.subject, iso)) return false;
             if (b.start && b.start > iso) return false;
             if (b.track === 'seq') {
               return !blocks.some(function (o) { return o.track === 'seq' && o.order < b.order && o.left > 0; });
@@ -256,13 +313,20 @@
           used += spent; pool -= spent;
         }
       } else if (pool > 10) {
-        /* --- mixed revision across all subjects --- */
-        if (SUBJECT_ORDER.every(function (s) { return revLeft[s] <= 0; })) {
+        /* --- revision pass over the subjects that still have a paper ahead --- */
+        var aliveSubs = SUBJECT_ORDER.filter(function (s) { return aliveOn(s, iso); });
+        var passDone = aliveSubs.every(function (s) { return revLeft[s] <= 0; });
+        if (passDone && aliveSubs.length) {
+          if (revRound === 1 && !firstPassDone) firstPassDone = iso;
           revRound++;
-          SUBJECT_ORDER.forEach(function (s) { revLeft[s] = revTotal[s]; });
+          aliveSubs.forEach(function (s) { revLeft[s] = revTotal[s]; });
         }
-        var rActive = SUBJECT_ORDER.filter(function (s) { return revLeft[s] > 0; })
-          .map(function (s) { return { id: s, subject: s, left: revLeft[s], weight: revLeft[s] }; });
+        var rActive = aliveSubs.filter(function (s) { return revLeft[s] > 0; }).map(function (s) {
+          var ex = exMap[s];
+          var daysLeft = ex ? Math.max(1, diffDays(iso, ex.date)) : 20;
+          /* the nearest paper pulls the most weight */
+          return { id: s, subject: s, left: revLeft[s], weight: revLeft[s] * (1 + 8 / daysLeft) };
+        });
         var rGot = allocate(pool, rActive, pace, 'revise');
         var rSpent = 0;
         Object.keys(rGot).forEach(function (sid) {
@@ -272,7 +336,7 @@
                        label: 'مراجعة ' + SUBJECTS[sid].name, amount: pages, minutes: mins, round: revRound });
         });
         used += rSpent; pool -= rSpent;
-        if (revRound === 1 && !firstPassDone && SUBJECT_ORDER.every(function (s) { return revLeft[s] <= 0; })) {
+        if (revRound === 1 && !firstPassDone && aliveSubs.every(function (s) { return revLeft[s] <= 0; })) {
           firstPassDone = iso;
         }
       }
