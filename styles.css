@@ -512,11 +512,11 @@ html[data-theme="light"] .toast{border-color:rgba(60,20,30,.14)}
 .sheet.is-on{transform:translate(-50%,0)}
 .sheet h3{font-size:1.02rem;font-weight:600;margin-bottom:6px}
 .sheet p{font-size:.82rem;color:var(--muted);line-height:1.75}
-.sheet .who{display:flex;align-items:center;gap:12px;margin:14px 0}
-.sheet .who img,.sheet .who .ini{width:44px;height:44px;border-radius:50%;object-fit:cover}
-.sheet .who .ini{display:grid;place-items:center;background:linear-gradient(150deg,#c9a227,#8d6a10);color:#1a0b0f;font-weight:700}
-.sheet .who b{display:block;font-size:.92rem}
-.sheet .who span{font-size:.76rem;color:var(--muted)}
+.who{display:flex;align-items:center;gap:12px;margin:14px 0}
+.who img,.who .ini{width:44px;height:44px;flex:0 0 44px;border-radius:50%;object-fit:cover}
+.who .ini{display:grid;place-items:center;background:linear-gradient(150deg,#c9a227,#8d6a10);color:#1a0b0f;font-weight:700;font-size:1rem}
+.who b{display:block;font-size:.92rem;line-height:1.35}
+.who span{display:block;font-size:.76rem;color:var(--muted);line-height:1.4;word-break:break-all}
 .g-btn{
   display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
   padding:13px 16px;border-radius:14px;font-size:.92rem;font-weight:500;
