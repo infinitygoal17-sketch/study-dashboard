@@ -77,32 +77,32 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
 .b1{width:74vmax;height:74vmax;top:-26vmax;right:-20vmax;opacity:.55;
   background:radial-gradient(circle at 50% 50%, var(--glowA) 0%, transparent 84%);
-  animation:drift1 78s cubic-bezier(.45,.05,.55,.95) infinite alternate,
+  animation:drift1 92s cubic-bezier(.45,.05,.55,.95) infinite alternate,
             breathe1 104s ease-in-out infinite alternate}
 .b2{width:66vmax;height:66vmax;bottom:-24vmax;left:-16vmax;opacity:.50;
   background:radial-gradient(circle at 50% 50%, var(--glowB) 0%, transparent 86%);
-  animation:drift2 96s cubic-bezier(.45,.05,.55,.95) infinite alternate,
+  animation:drift2 110s cubic-bezier(.45,.05,.55,.95) infinite alternate,
             breathe2 128s ease-in-out infinite alternate}
 .b3{width:48vmax;height:48vmax;top:32%;left:36%;opacity:.30;
   background:radial-gradient(circle at 50% 50%, var(--glowC) 0%, transparent 80%);
-  animation:drift3 118s cubic-bezier(.45,.05,.55,.95) infinite alternate,
+  animation:drift3 132s cubic-bezier(.45,.05,.55,.95) infinite alternate,
             breathe3 142s ease-in-out infinite alternate}
 @keyframes drift1{
   0%{transform:translate3d(0,0,0) scale(1)}
-  30%{transform:translate3d(-4vmax,3vmax,0) scale(1.06)}
-  62%{transform:translate3d(2vmax,6vmax,0) scale(1.02)}
-  100%{transform:translate3d(6vmax,2vmax,0) scale(1.08)}
+  30%{transform:translate3d(-6vmax,4vmax,0) scale(1.07)}
+  62%{transform:translate3d(3vmax,9vmax,0) scale(1.03)}
+  100%{transform:translate3d(9vmax,3vmax,0) scale(1.09)}
 }
 @keyframes drift2{
-  0%{transform:translate3d(0,0,0) scale(1.04)}
-  34%{transform:translate3d(5vmax,-3vmax,0) scale(1)}
-  68%{transform:translate3d(2vmax,-6vmax,0) scale(1.07)}
-  100%{transform:translate3d(-3vmax,-2vmax,0) scale(1.02)}
+  0%{transform:translate3d(0,0,0) scale(1.05)}
+  34%{transform:translate3d(7vmax,-4vmax,0) scale(1)}
+  68%{transform:translate3d(3vmax,-9vmax,0) scale(1.08)}
+  100%{transform:translate3d(-5vmax,-3vmax,0) scale(1.02)}
 }
 @keyframes drift3{
   0%{transform:translate3d(0,0,0) scale(1)}
-  40%{transform:translate3d(3vmax,-4vmax,0) scale(1.09)}
-  100%{transform:translate3d(-4vmax,3vmax,0) scale(1.03)}
+  40%{transform:translate3d(5vmax,-6vmax,0) scale(1.1)}
+  100%{transform:translate3d(-6vmax,5vmax,0) scale(1.04)}
 }
 @keyframes breathe1{from{opacity:.48}to{opacity:.68}}
 @keyframes breathe2{from{opacity:.66}to{opacity:.46}}
