@@ -641,7 +641,7 @@
     var btn = document.getElementById('themeBtn');
     if (btn) btn.innerHTML = state.theme === 'light' ? MOON : SUN;
     Array.prototype.forEach.call(document.querySelectorAll('#themeSeg button'), function (b) {
-      b.classList.toggle('is-on', b.getAttribute('data-theme') === state.theme);
+      b.classList.toggle('is-on', b.getAttribute('data-set-theme') === state.theme);
     });
   }
   function toggleTheme(t) {
@@ -864,8 +864,8 @@
     if (t.closest('#accountBtn') || t.closest('#accountBtnTop')) { openSheet(); return; }
     if (t.closest('#sheetClose') || t.closest('#sheetBack')) { closeSheet(); return; }
     if (t.closest('#themeBtn')) { toggleTheme(); return; }
-    var tb = t.closest('[data-theme]');
-    if (tb) { toggleTheme(tb.getAttribute('data-theme')); return; }
+    var tb = t.closest('[data-set-theme]');
+    if (tb) { toggleTheme(tb.getAttribute('data-set-theme')); return; }
     var act = t.closest('[data-action]');
     if (act) {
       var a = act.getAttribute('data-action');
