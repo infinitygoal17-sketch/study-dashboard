@@ -270,7 +270,8 @@
     var max = Math.max.apply(null, points.map(function (p) { return Math.max(p.plan, p.done); }).concat([1]));
     max = Math.ceil(max * 1.15);
     var n = points.length;
-    var x = function (i) { return n === 1 ? W / 2 : padL + (W - padL - padR) * i / (n - 1); };
+    /* RTL: the first day of the plan sits at the right edge, matching the label row */
+    var x = function (i) { return n === 1 ? W / 2 : (W - padR) - (W - padL - padR) * i / (n - 1); };
     var y = function (v) { return H - padB - (H - padT - padB) * (v / max); };
     var line = function (key) {
       var d = '';
