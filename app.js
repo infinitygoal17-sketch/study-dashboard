@@ -97,23 +97,40 @@
     return {
       v: 3, start: P.START, hours: 4, paceKey: 'steady',
       done: {}, carry: { pages: {}, units: [] }, unitDates: {}, plan: [], daysDone: {},
-      exams: [], log: [], builtAt: null
+      exams: [], log: [], builtAt: null, theme: 'dark'
     };
   }
+  var authUser = null, pushTimer = 0, syncState = 'off';
+
+  function storageKey() { return KEY + (authUser ? ':u:' + authUser.id : ''); }
   function load() {
     var s = null;
-    try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { s = null; }
+    try { s = JSON.parse(localStorage.getItem(storageKey()) || 'null'); } catch (e) { s = null; }
     if (!s || s.v !== 3 || !s.plan) {
       s = defaults();
       P.initialUnits(P.START).forEach(function (u) { s.unitDates[u.unit] = u.date; });
       s.plan = makePlan(s, P.START);
       s.builtAt = new Date().toISOString();
-      save(s);
+      save(s, true);
     }
     return s;
   }
-  function save(s) {
-    try { localStorage.setItem(KEY, JSON.stringify(s || state)); } catch (e) { /* private mode */ }
+  function save(s, skipPush) {
+    var st = s || state;
+    try { localStorage.setItem(storageKey(), JSON.stringify(st)); } catch (e) { /* private mode */ }
+    try { localStorage.setItem('study.theme', st.theme || 'dark'); } catch (e) {}
+    var A = window.AUTH;
+    if (!skipPush && A && A.hasSession()) {
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(function () {
+        var payload = JSON.parse(JSON.stringify(state));
+        if (payload.log) payload.log = payload.log.slice(-40);
+        A.push(payload).then(function (ok) {
+          syncState = ok ? 'ok' : 'err';
+          renderAccount();
+        });
+      }, 900);
+    }
   }
   function examsNow(st) {
     var src = st || state || {};
@@ -609,6 +626,115 @@
     }).join('');
   }
 
+  var SUN = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>';
+  var MOON = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+  var USER_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg>';
+  var G_ICON = '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.4 5.9 2.6 13.8l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.8c-.3 2.1-1.7 5.2-4.8 7.3l7.6 5.9c4.5-4.2 6.9-10.3 6.9-17.5z"/><path fill="#FBBC05" d="M10.4 28.1a14.6 14.6 0 0 1 0-8.2l-7.8-6.1a24 24 0 0 0 0 20.4z"/><path fill="#34A853" d="M24 47.5c6.2 0 11.5-2 15.3-5.6l-7.6-5.9c-2.1 1.4-4.8 2.4-7.7 2.4-6.4 0-11.7-4.1-13.6-9.9l-7.8 6.1C6.4 42.1 14.6 47.5 24 47.5z"/></svg>';
+
+  function applyTheme(t) {
+    state.theme = t === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', state.theme);
+    try { localStorage.setItem('study.theme', state.theme); } catch (e) {}
+    renderThemeUI();
+  }
+  function renderThemeUI() {
+    var btn = document.getElementById('themeBtn');
+    if (btn) btn.innerHTML = state.theme === 'light' ? MOON : SUN;
+    Array.prototype.forEach.call(document.querySelectorAll('#themeSeg button'), function (b) {
+      b.classList.toggle('is-on', b.getAttribute('data-theme') === state.theme);
+    });
+  }
+  function toggleTheme(t) {
+    applyTheme(t || (state.theme === 'light' ? 'dark' : 'light'));
+    save();
+    toast(state.theme === 'light' ? 'الوضع الفاتح' : 'الوضع الداكن');
+  }
+
+  function accountInner() {
+    var A = window.AUTH;
+    if (!authUser) return USER_ICON;
+    var pic = A ? A.avatar(authUser) : '';
+    if (pic) return '<img src="' + esc(pic) + '" alt="">';
+    var nm = A ? A.displayName(authUser) : '';
+    return '<span>' + esc((nm || '؟').trim().charAt(0).toUpperCase()) + '</span>';
+  }
+  function signedOutHTML() {
+    return '<p>سجّل بحساب جوجل عشان تقدمك يتحفظ على حسابك وتقدر تكمّل من أي جهاز. من غير حساب، تقدمك محفوظ على المتصفح ده بس.</p>' +
+      '<button class="g-btn" data-action="signin" style="margin-top:14px">' + G_ICON + ' الدخول بحساب جوجل</button>';
+  }
+  function signedInHTML() {
+    var A = window.AUTH, nm = A ? A.displayName(authUser) : '', pic = A ? A.avatar(authUser) : '';
+    var dot = syncState === 'err' ? 'err' : (syncState === 'ok' ? '' : 'off');
+    var line = syncState === 'err' ? 'مش قادر أحفظ دلوقتي — هحاول تاني.'
+      : syncState === 'ok' ? 'تقدمك محفوظ على حسابك.' : 'متزامن مع حسابك.';
+    return '<div class="who">' +
+        (pic ? '<img src="' + esc(pic) + '" alt="">' : '<span class="ini">' + esc((nm || '؟').charAt(0).toUpperCase()) + '</span>') +
+        '<div><b>' + esc(nm) + '</b><span>' + esc(authUser.email || '') + '</span></div>' +
+      '</div>' +
+      '<p><span class="sync-dot ' + dot + '"></span>' + line + '</p>' +
+      '<button class="btn danger" data-action="signout" style="margin-top:14px">تسجيل الخروج</button>';
+  }
+  function renderAccount() {
+    var inner = accountInner();
+    ['accountBtn', 'accountBtnTop'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = inner;
+      el.classList.toggle('is-out', !authUser);
+    });
+    var b1 = document.getElementById('sheetBody'), b2 = document.getElementById('accountCardBody');
+    var html = authUser ? signedInHTML() : signedOutHTML();
+    if (b1) b1.innerHTML = html;
+    if (b2) b2.innerHTML = html;
+  }
+  function openSheet() {
+    document.getElementById('accountSheet').classList.add('is-on');
+    document.getElementById('sheetBack').classList.add('is-on');
+    document.getElementById('accountSheet').setAttribute('aria-hidden', 'false');
+  }
+  function closeSheet() {
+    document.getElementById('accountSheet').classList.remove('is-on');
+    document.getElementById('sheetBack').classList.remove('is-on');
+    document.getElementById('accountSheet').setAttribute('aria-hidden', 'true');
+  }
+
+  function onAuth() {
+    var A = window.AUTH;
+    var u = A ? A.user() : null;
+    var nowId = u ? u.id : null, wasId = authUser ? authUser.id : null;
+    if (nowId === wasId) { renderAccount(); return; }
+    var guest = wasId === null ? state : null;
+    var hadLocal = false;
+    authUser = u;
+    try { hadLocal = !!localStorage.getItem(storageKey()); } catch (e) {}
+    state = load();
+    if (u && !hadLocal && guest && ((Object.keys(guest.done || {}).length) || (guest.log || []).length)) {
+      state = guest;
+      save(state, true);
+    }
+    applyTheme(state.theme);
+    renderAccount();
+    render();
+    if (u && A) {
+      A.pull().then(function (remote) {
+        if (remote && remote.v === 3 && remote.plan) {
+          state = remote;
+          save(state, true);
+          applyTheme(state.theme);
+          renderAccount();
+          render();
+          toast('تقدمك اتحمّل من حسابك');
+        } else {
+          save(state);
+          toast('تقدمك اتحفظ على حسابك');
+        }
+      });
+    } else if (!u) {
+      syncState = 'off';
+      toast('خرجت من الحساب');
+    }
+  }
+
   function render() {
     var phase = phaseFor(new Date().getHours());
     document.documentElement.setAttribute('data-phase', phase.id);
@@ -618,6 +744,7 @@
       if (bg) meta.setAttribute('content', bg);
     }
     renderTop();
+    renderThemeUI();
     if (page === 'home') { renderToday(); renderStats(); renderNext(); }
     else if (page === 'schedule') renderTable();
     else if (page === 'subjects') renderSubjects();
@@ -734,6 +861,18 @@
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t.closest) return;
+    if (t.closest('#accountBtn') || t.closest('#accountBtnTop')) { openSheet(); return; }
+    if (t.closest('#sheetClose') || t.closest('#sheetBack')) { closeSheet(); return; }
+    if (t.closest('#themeBtn')) { toggleTheme(); return; }
+    var tb = t.closest('[data-theme]');
+    if (tb) { toggleTheme(tb.getAttribute('data-theme')); return; }
+    var act = t.closest('[data-action]');
+    if (act) {
+      var a = act.getAttribute('data-action');
+      if (a === 'signin') { if (window.AUTH) { closeSheet(); window.AUTH.signIn(); } }
+      if (a === 'signout') { closeSheet(); if (window.AUTH) window.AUTH.signOut(); }
+      return;
+    }
     var nb = t.closest('[data-page]');
     if (nb) { go(nb.getAttribute('data-page')); return; }
     if (t.closest('#toSchedule')) { go('schedule'); return; }
@@ -792,6 +931,15 @@
 
   /* ---------- boot ---------- */
   state = load();
+  applyTheme(state.theme);
+  renderAccount();
+  function startAuth() {
+    if (!window.AUTH) return;
+    window.AUTH.on(onAuth);
+    window.AUTH.init();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startAuth);
+  else startAuth();
   window.addEventListener('hashchange', function () {
     route((location.hash || '').replace(/^#\/?/, ''));
   });
