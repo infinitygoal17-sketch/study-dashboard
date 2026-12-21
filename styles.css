@@ -74,59 +74,55 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   background-size:3px 3px; opacity:.5;
 }
 
-/* ---------- ambient edge glows: a light travelling along the edges ----------
-   Two soft burgundy lights orbit an ellipse hugging the top and bottom edges.
-   Linear timing on a closed loop: constant speed, so it never stalls and turns. */
+/* ---------- ambient blobs: stationary, morphing in place ----------
+   Each blob is a cluster of offset elliptical gradients, so its silhouette is a
+   lumpy oval. Turning it slowly in place makes the outline change shape like an
+   amoeba without the layer ever moving or repainting: rotate + scale only. */
 .blob{
   position:absolute;border-radius:50%;pointer-events:none;
+  transform-origin:50% 50%;
   transform:translate3d(0,0,0);
   will-change:transform;backface-visibility:hidden;
   contain:layout paint style;
 }
-.b1{width:64vmax;height:64vmax;top:-30vmax;right:-14vmax;
+.b1{width:72vmax;height:72vmax;top:-32vmax;right:-24vmax;
   background:
-    radial-gradient(circle at 50% 50%, rgba(255,155,185,.34) 0%, transparent 36%),
-    radial-gradient(circle at 50% 50%, var(--glowA) 0%, transparent 76%);
-  animation:orbitA 48s linear infinite,
-            breathe1 53s ease-in-out infinite alternate}
-.b2{width:60vmax;height:60vmax;bottom:-28vmax;left:-14vmax;
+    radial-gradient(ellipse 34% 22% at 38% 42%, rgba(255,155,185,.26), transparent 66%),
+    radial-gradient(ellipse 30% 20% at 63% 58%, var(--glowA), transparent 68%),
+    radial-gradient(ellipse 44% 30% at 50% 50%, var(--glowA), transparent 72%);
+  animation:morphA 72s linear infinite}
+.b2{width:66vmax;height:66vmax;bottom:-30vmax;left:-22vmax;
   background:
-    radial-gradient(circle at 50% 50%, rgba(255,175,150,.26) 0%, transparent 34%),
-    radial-gradient(circle at 50% 50%, var(--glowB) 0%, transparent 78%);
-  animation:orbitB 60s linear infinite,
-            breathe2 67s ease-in-out infinite alternate}
-.b3{width:40vmax;height:40vmax;top:34%;left:40%;opacity:.5;
-  background:radial-gradient(circle at 50% 50%, var(--glowC) 0%, transparent 76%)}
-@keyframes orbitA{
-  0%   {transform:translate3d(34vmax,0,0)}
-  12.5%{transform:translate3d(24vmax,5.7vmax,0)}
-  25%  {transform:translate3d(0,8vmax,0)}
-  37.5%{transform:translate3d(-24vmax,5.7vmax,0)}
-  50%  {transform:translate3d(-34vmax,0,0)}
-  62.5%{transform:translate3d(-24vmax,-5.7vmax,0)}
-  75%  {transform:translate3d(0,-8vmax,0)}
-  87.5%{transform:translate3d(24vmax,-5.7vmax,0)}
-  100% {transform:translate3d(34vmax,0,0)}
+    radial-gradient(ellipse 32% 21% at 60% 40%, rgba(255,175,150,.20), transparent 66%),
+    radial-gradient(ellipse 28% 19% at 40% 60%, var(--glowB), transparent 68%),
+    radial-gradient(ellipse 42% 29% at 50% 50%, var(--glowB), transparent 72%);
+  animation:morphB 88s linear infinite}
+.b3{width:46vmax;height:46vmax;top:36%;left:42%;opacity:.45;
+  background:
+    radial-gradient(ellipse 34% 24% at 44% 46%, var(--glowC), transparent 68%),
+    radial-gradient(ellipse 40% 28% at 50% 50%, var(--glowC), transparent 72%);
+  animation:morphA 120s linear infinite}
+@keyframes morphA{
+  0%  {transform:rotate(0deg)   scale(1)}
+  25% {transform:rotate(90deg)  scale(1.04)}
+  50% {transform:rotate(180deg) scale(1)}
+  75% {transform:rotate(270deg) scale(1.05)}
+  100%{transform:rotate(360deg) scale(1)}
 }
-@keyframes orbitB{
-  0%   {transform:translate3d(-30vmax,0,0)}
-  12.5%{transform:translate3d(-21vmax,-5vmax,0)}
-  25%  {transform:translate3d(0,-7vmax,0)}
-  37.5%{transform:translate3d(21vmax,-5vmax,0)}
-  50%  {transform:translate3d(30vmax,0,0)}
-  62.5%{transform:translate3d(21vmax,5vmax,0)}
-  75%  {transform:translate3d(0,7vmax,0)}
-  87.5%{transform:translate3d(-21vmax,5vmax,0)}
-  100% {transform:translate3d(-30vmax,0,0)}
+@keyframes morphB{
+  0%  {transform:rotate(360deg) scale(1.02)}
+  25% {transform:rotate(270deg) scale(1)}
+  50% {transform:rotate(180deg) scale(1.05)}
+  75% {transform:rotate(90deg)  scale(1.01)}
+  100%{transform:rotate(0deg)   scale(1.02)}
 }
-@keyframes breathe1{from{opacity:.8}to{opacity:1}}
-@keyframes breathe2{from{opacity:1}to{opacity:.78}}
 
-/* A slow drift is not the motion reduce-motion is meant to remove, so it keeps
-   running there, just slower and without the breathing. */
+/* Reduce-motion keeps the shape-shifting, just slower: it is a calm drift, not
+   the kind of motion that setting is meant to remove. */
 @media (prefers-reduced-motion:reduce){
-  .b1{animation:orbitA 120s linear infinite !important}
-  .b2{animation:orbitB 150s linear infinite !important}
+  .b1{animation:morphA 150s linear infinite !important}
+  .b2{animation:morphB 170s linear infinite !important}
+  .b3{animation:morphA 200s linear infinite !important}
 }
 
 /* ---------- glass ---------- */
