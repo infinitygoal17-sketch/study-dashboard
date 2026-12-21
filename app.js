@@ -38,6 +38,12 @@
   }
   function dayName(iso) { return DOW[P.parseISO(iso).getDay()]; }
   function dateName(iso) { var d = P.parseISO(iso); return d.getDate() + ' ' + MON[d.getMonth()]; }
+  /* the comprehensive revision pass may not fit before the first paper */
+  function revPassText(m) {
+    if (!m || !m.firstExam) return '';
+    if (!m.firstPassDone || m.firstPassDone >= m.firstExam) return 'المراجعة الشاملة مش هتلحق تخلص قبل أول امتحان';
+    return 'المراجعة الشاملة بتخلص ' + dateName(m.firstPassDone);
+  }
   function longDate(iso) { var d = P.parseISO(iso); return dayName(iso) + ' ' + d.getDate() + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); }
   function weekStart(iso) {
     var d = P.parseISO(iso), back = (d.getDay() + 1) % 7;
@@ -95,7 +101,7 @@
   /* ---------- state ---------- */
   function defaults() {
     return {
-      v: 3, start: P.START, hours: 4, paceKey: 'steady',
+      v: 3, engine: 2, start: P.START, hours: 4, paceKey: 'steady',
       done: {}, carry: { pages: {}, units: [] }, unitDates: {}, plan: [], daysDone: {},
       exams: [], log: [], builtAt: null, theme: 'dark'
     };
@@ -106,6 +112,12 @@
   function load() {
     var s = null;
     try { s = JSON.parse(localStorage.getItem(storageKey()) || 'null'); } catch (e) { s = null; }
+    if (s && s.v === 3 && s.plan) {
+      var was = s.engine || 1;
+      s = migrate(s);
+      if ((s.engine || 1) !== was) { try { localStorage.setItem(storageKey(), JSON.stringify(s)); } catch (e) {} }
+      return s;
+    }
     if (!s || s.v !== 3 || !s.plan) {
       s = defaults();
       P.initialUnits(P.START).forEach(function (u) { s.unitDates[u.unit] = u.date; });
@@ -113,6 +125,25 @@
       s.builtAt = new Date().toISOString();
       save(s, true);
     }
+    return s;
+  }
+  /* A saved plan built by the old engine (engine 1) scheduled revision of subjects
+     whose paper was already written, and mixed revision on exam days. Rebuild it:
+     ticked work becomes carry, then the schedule is regenerated from today. */
+  function migrate(s) {
+    if (!s || (s.engine || 1) >= 2) return s;
+    state = s;
+    var pb = progressByBlock(), ud = unitsDoneMap();
+    var carryPages = {};
+    P.BLOCKS.forEach(function (b) { carryPages[b.id] = pb[b.id] || 0; });
+    var carryUnits = [];
+    for (var i = 1; i <= P.ENGLISH_UNITS; i++) if (ud[i]) carryUnits.push(i);
+    s.carry = { pages: carryPages, units: carryUnits };
+    s.done = {};
+    s.engine = 2;
+    var from = todayISO() > s.start ? todayISO() : s.start;
+    s.plan = makePlan(s, from);
+    s.builtAt = new Date().toISOString();
     return s;
   }
   function save(s, skipPush) {
@@ -550,7 +581,7 @@
     var msg;
     if (!h.ok) msg = '⚠️ ' + h.msgs.join(' · ') + ' — قلّل الساعات أو ابدأ بدري';
     else if (risk.length) msg = '⚠️ ' + risk.length + ' مواد متأخرة عن ميعاد امتحانها';
-    else msg = '✓ المنهج بيخلص ' + dateName(m.studyEnd) + ' · المراجعة الشاملة بتخلص ' + dateName(m.firstPassDone) +
+    else msg = '✓ المنهج بيخلص ' + dateName(m.studyEnd) + ' · ' + revPassText(m) +
       ' · أول امتحان ' + dateName(m.firstExam);
     document.getElementById('subjNote').textContent = msg;
   }
@@ -584,7 +615,7 @@
     var m = state.meta || {};
     document.getElementById('schedNote').textContent =
       state.plan.length + ' يوم · ' + state.hours + ' ساعات/يوم · ' +
-      'المنهج بيخلص ' + dateName(m.studyEnd) + ' · المراجعة الشاملة بتخلص ' + dateName(m.firstPassDone) +
+      'المنهج بيخلص ' + dateName(m.studyEnd) + ' · ' + revPassText(m) +
       ' · آخر امتحان ' + dateName(m.lastExam);
     var rows = '';
     state.plan.forEach(function (d) {
@@ -718,7 +749,7 @@
     if (u && A) {
       A.pull().then(function (remote) {
         if (remote && remote.v === 3 && remote.plan) {
-          state = remote;
+          state = migrate(remote);
           save(state, true);
           applyTheme(state.theme);
           renderAccount();
