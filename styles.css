@@ -74,7 +74,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   background-size:3px 3px; opacity:.5;
 }
 
-/* ---------- ambient edge glows: a slow travelling light ---------- */
+/* ---------- ambient edge glows: a light travelling along the edges ----------
+   Two soft burgundy lights orbit an ellipse hugging the top and bottom edges.
+   Linear timing on a closed loop: constant speed, so it never stalls and turns. */
 .blob{
   position:absolute;border-radius:50%;pointer-events:none;
   transform:translate3d(0,0,0);
@@ -85,37 +87,46 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   background:
     radial-gradient(circle at 50% 50%, rgba(255,155,185,.34) 0%, transparent 36%),
     radial-gradient(circle at 50% 50%, var(--glowA) 0%, transparent 76%);
-  animation:travelA 40s cubic-bezier(.45,.05,.55,.95) infinite alternate,
+  animation:orbitA 48s linear infinite,
             breathe1 53s ease-in-out infinite alternate}
 .b2{width:60vmax;height:60vmax;bottom:-28vmax;left:-14vmax;
   background:
-    radial-gradient(circle at 50% 50%, rgba(255,175,150,.24) 0%, transparent 32%),
+    radial-gradient(circle at 50% 50%, rgba(255,175,150,.26) 0%, transparent 34%),
     radial-gradient(circle at 50% 50%, var(--glowB) 0%, transparent 78%);
-  animation:travelB 52s cubic-bezier(.45,.05,.55,.95) infinite alternate,
+  animation:orbitB 60s linear infinite,
             breathe2 67s ease-in-out infinite alternate}
 .b3{width:40vmax;height:40vmax;top:34%;left:40%;opacity:.5;
   background:radial-gradient(circle at 50% 50%, var(--glowC) 0%, transparent 76%)}
-@keyframes travelA{
-  0%{transform:translate3d(0,0,0) scale(1)}
-  20%{transform:translate3d(-14vmax,3vmax,0) scale(1.06)}
-  50%{transform:translate3d(-32vmax,-2vmax,0) scale(1.02)}
-  80%{transform:translate3d(-50vmax,5vmax,0) scale(1.07)}
-  100%{transform:translate3d(-64vmax,1vmax,0) scale(1.03)}
+@keyframes orbitA{
+  0%   {transform:translate3d(34vmax,0,0)}
+  12.5%{transform:translate3d(24vmax,5.7vmax,0)}
+  25%  {transform:translate3d(0,8vmax,0)}
+  37.5%{transform:translate3d(-24vmax,5.7vmax,0)}
+  50%  {transform:translate3d(-34vmax,0,0)}
+  62.5%{transform:translate3d(-24vmax,-5.7vmax,0)}
+  75%  {transform:translate3d(0,-8vmax,0)}
+  87.5%{transform:translate3d(24vmax,-5.7vmax,0)}
+  100% {transform:translate3d(34vmax,0,0)}
 }
-@keyframes travelB{
-  0%{transform:translate3d(0,0,0) scale(1.04)}
-  30%{transform:translate3d(18vmax,-4vmax,0) scale(1)}
-  65%{transform:translate3d(40vmax,3vmax,0) scale(1.06)}
-  100%{transform:translate3d(58vmax,-2vmax,0) scale(1.02)}
+@keyframes orbitB{
+  0%   {transform:translate3d(-30vmax,0,0)}
+  12.5%{transform:translate3d(-21vmax,-5vmax,0)}
+  25%  {transform:translate3d(0,-7vmax,0)}
+  37.5%{transform:translate3d(21vmax,-5vmax,0)}
+  50%  {transform:translate3d(30vmax,0,0)}
+  62.5%{transform:translate3d(21vmax,5vmax,0)}
+  75%  {transform:translate3d(0,7vmax,0)}
+  87.5%{transform:translate3d(-21vmax,5vmax,0)}
+  100% {transform:translate3d(-30vmax,0,0)}
 }
-@keyframes breathe1{from{opacity:.78}to{opacity:1}}
-@keyframes breathe2{from{opacity:1}to{opacity:.76}}
+@keyframes breathe1{from{opacity:.8}to{opacity:1}}
+@keyframes breathe2{from{opacity:1}to{opacity:.78}}
 
 /* A slow drift is not the motion reduce-motion is meant to remove, so it keeps
-   running there, just gentler: no breathing, half the speed. */
+   running there, just slower and without the breathing. */
 @media (prefers-reduced-motion:reduce){
-  .b1{animation:travelA 110s cubic-bezier(.45,.05,.55,.95) infinite alternate !important}
-  .b2{animation:travelB 140s cubic-bezier(.45,.05,.55,.95) infinite alternate !important}
+  .b1{animation:orbitA 120s linear infinite !important}
+  .b2{animation:orbitB 150s linear infinite !important}
 }
 
 /* ---------- glass ---------- */
