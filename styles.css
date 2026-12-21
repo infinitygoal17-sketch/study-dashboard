@@ -83,16 +83,16 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 }
 .b1{width:64vmax;height:64vmax;top:-30vmax;right:-14vmax;
   background:
-    radial-gradient(circle at 50% 50%, rgba(255,150,180,.30) 0%, transparent 34%),
+    radial-gradient(circle at 50% 50%, rgba(255,155,185,.34) 0%, transparent 36%),
     radial-gradient(circle at 50% 50%, var(--glowA) 0%, transparent 76%);
-  animation:travelA 54s cubic-bezier(.45,.05,.55,.95) infinite alternate,
-            breathe1 71s ease-in-out infinite alternate}
+  animation:travelA 40s cubic-bezier(.45,.05,.55,.95) infinite alternate,
+            breathe1 53s ease-in-out infinite alternate}
 .b2{width:60vmax;height:60vmax;bottom:-28vmax;left:-14vmax;
   background:
     radial-gradient(circle at 50% 50%, rgba(255,175,150,.24) 0%, transparent 32%),
     radial-gradient(circle at 50% 50%, var(--glowB) 0%, transparent 78%);
-  animation:travelB 68s cubic-bezier(.45,.05,.55,.95) infinite alternate,
-            breathe2 83s ease-in-out infinite alternate}
+  animation:travelB 52s cubic-bezier(.45,.05,.55,.95) infinite alternate,
+            breathe2 67s ease-in-out infinite alternate}
 .b3{width:40vmax;height:40vmax;top:34%;left:40%;opacity:.5;
   background:radial-gradient(circle at 50% 50%, var(--glowC) 0%, transparent 76%)}
 @keyframes travelA{
@@ -114,8 +114,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 /* A slow drift is not the motion reduce-motion is meant to remove, so it keeps
    running there, just gentler: no breathing, half the speed. */
 @media (prefers-reduced-motion:reduce){
-  .b1{animation:travelA 150s cubic-bezier(.45,.05,.55,.95) infinite alternate !important}
-  .b2{animation:travelB 180s cubic-bezier(.45,.05,.55,.95) infinite alternate !important}
+  .b1{animation:travelA 110s cubic-bezier(.45,.05,.55,.95) infinite alternate !important}
+  .b2{animation:travelB 140s cubic-bezier(.45,.05,.55,.95) infinite alternate !important}
 }
 
 /* ---------- glass ---------- */
