@@ -21,27 +21,22 @@
 }
 html[data-phase="night"]{
   --bg0:#080407; --bg1:#1d0912; --bg2:#3a0f1e;
-  --glowA:rgba(150,26,56,.50); --glowB:rgba(74,12,30,.62); --glowC:rgba(201,162,39,.10);
   --text:#f5e9ec; --muted:rgba(245,233,236,.60); --line:rgba(255,255,255,.12); --tint:rgba(255,255,255,.055);
 }
 html[data-phase="dawn"]{
   --bg0:#150609; --bg1:#3d1020; --bg2:#7a2438;
-  --glowA:rgba(214,90,110,.45); --glowB:rgba(240,170,120,.22); --glowC:rgba(255,196,120,.14);
   --text:#fbeef0; --muted:rgba(251,238,240,.62); --line:rgba(255,255,255,.14); --tint:rgba(255,255,255,.06);
 }
 html[data-phase="morning"]{
   --bg0:#22080f; --bg1:#521526; --bg2:#8e2a44;
-  --glowA:rgba(220,120,140,.40); --glowB:rgba(255,200,150,.18); --glowC:rgba(255,220,180,.12);
   --text:#fdf0f2; --muted:rgba(253,240,242,.66); --line:rgba(255,255,255,.16); --tint:rgba(255,255,255,.07);
 }
 html[data-phase="noon"]{
   --bg0:#2c0a14; --bg1:#651a2e; --bg2:#a83250;
-  --glowA:rgba(240,150,170,.40); --glowB:rgba(255,220,170,.20); --glowC:rgba(255,235,200,.14);
   --text:#fff2f5; --muted:rgba(255,242,245,.70); --line:rgba(255,255,255,.18); --tint:rgba(255,255,255,.08);
 }
 html[data-phase="evening"]{
   --bg0:#1a070d; --bg1:#471223; --bg2:#7d2338;
-  --glowA:rgba(200,80,110,.45); --glowB:rgba(240,160,90,.20); --glowC:rgba(201,162,39,.12);
   --text:#f9e9ec; --muted:rgba(249,233,236,.62); --line:rgba(255,255,255,.14); --tint:rgba(255,255,255,.06);
 }
 
@@ -72,59 +67,6 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   content:""; position:absolute; inset:0;
   background-image:radial-gradient(var(--dots) 1px, transparent 1px);
   background-size:3px 3px; opacity:.5;
-}
-
-/* ---------- ambient blobs: stationary, morphing in place ----------
-   Each blob is a cluster of offset elliptical gradients, so its silhouette is a
-   lumpy oval. Turning it slowly in place makes the outline change shape like an
-   amoeba without the layer ever moving or repainting: rotate + scale only. */
-.blob{
-  position:absolute;border-radius:50%;pointer-events:none;
-  transform-origin:50% 50%;
-  transform:translate3d(0,0,0);
-  will-change:transform;backface-visibility:hidden;
-  contain:layout paint style;
-}
-.b1{width:52vmax;height:52vmax;top:-16vmax;right:-12vmax;
-  background:
-    radial-gradient(ellipse 30% 22% at 38% 42%, rgba(255,150,180,.34) 0%, rgba(255,150,180,.28) 40%, transparent 76%),
-    radial-gradient(ellipse 26% 19% at 64% 58%, var(--glowA) 0%, var(--glowA) 42%, transparent 74%),
-    radial-gradient(ellipse 36% 27% at 50% 50%, var(--glowA) 0%, var(--glowA) 40%, transparent 72%);
-  animation:morphA 72s linear infinite}
-.b2{width:48vmax;height:48vmax;bottom:-16vmax;left:-12vmax;
-  background:
-    radial-gradient(ellipse 28% 21% at 62% 40%, rgba(255,175,150,.26) 0%, rgba(255,175,150,.20) 40%, transparent 76%),
-    radial-gradient(ellipse 24% 18% at 38% 62%, var(--glowB) 0%, var(--glowB) 42%, transparent 74%),
-    radial-gradient(ellipse 34% 26% at 50% 50%, var(--glowB) 0%, var(--glowB) 40%, transparent 72%);
-  animation:morphB 88s linear infinite}
-.b3{width:36vmax;height:36vmax;top:40%;left:46%;opacity:.42;
-  background:
-    radial-gradient(ellipse 30% 22% at 44% 46%, var(--glowC) 0%, var(--glowC) 40%, transparent 74%),
-    radial-gradient(ellipse 36% 26% at 50% 50%, var(--glowC) 0%, var(--glowC) 38%, transparent 72%);
-  animation:morphA 120s linear infinite}
-@keyframes morphA{
-  0%  {transform:rotate(0deg)   skew(0deg,0deg)     scale(1,1)}
-  20% {transform:rotate(72deg)  skew(7deg,-4deg)    scale(1.06,.95)}
-  40% {transform:rotate(144deg) skew(-3deg,5deg)    scale(.97,1.05)}
-  60% {transform:rotate(216deg) skew(5deg,3deg)     scale(1.04,.98)}
-  80% {transform:rotate(288deg) skew(-6deg,-3deg)   scale(.98,1.04)}
-  100%{transform:rotate(360deg) skew(0deg,0deg)     scale(1,1)}
-}
-@keyframes morphB{
-  0%  {transform:rotate(360deg) skew(0deg,0deg)     scale(1.02,.99)}
-  20% {transform:rotate(288deg) skew(-6deg,4deg)    scale(.97,1.05)}
-  40% {transform:rotate(216deg) skew(4deg,-5deg)    scale(1.05,.96)}
-  60% {transform:rotate(144deg) skew(-4deg,-3deg)   scale(.99,1.03)}
-  80% {transform:rotate(72deg)  skew(6deg,4deg)     scale(1.03,.97)}
-  100%{transform:rotate(0deg)   skew(0deg,0deg)     scale(1.02,.99)}
-}
-
-/* Reduce-motion keeps the shape-shifting, just slower: it is a calm drift, not
-   the kind of motion that setting is meant to remove. */
-@media (prefers-reduced-motion:reduce){
-  .b1{animation:morphA 90s linear infinite !important}
-  .b2{animation:morphB 105s linear infinite !important}
-  .b3{animation:morphA 120s linear infinite !important}
 }
 
 /* ---------- glass ---------- */
@@ -455,7 +397,7 @@ kbd{font-family:inherit;font-size:.72rem;padding:3px 8px;border-radius:7px;backg
   .tb-r{width:100%;justify-content:space-between}
   .exam-line{flex-wrap:wrap}
 }
-@media (prefers-reduced-motion:reduce){*:not(.b1):not(.b2):not(.b3){animation:none !important;transition:none !important}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 
 
 /* ================= light mode ================= */
@@ -482,23 +424,18 @@ html[data-theme="light"]{
 }
 html[data-theme="light"][data-phase="dawn"]{
   --bg0:#fbf2f1; --bg1:#f7e1e4; --bg2:#efcbd4;
-  --glowA:rgba(206,110,135,.28); --glowB:rgba(240,180,140,.22); --glowC:rgba(255,215,170,.25);
 }
 html[data-theme="light"][data-phase="morning"]{
   --bg0:#fdf7f4; --bg1:#f9e9e7; --bg2:#f2d5da;
-  --glowA:rgba(214,130,150,.22); --glowB:rgba(255,205,160,.22); --glowC:rgba(255,230,190,.28);
 }
 html[data-theme="light"][data-phase="noon"]{
   --bg0:#fffbfa; --bg1:#fcedef; --bg2:#f5dae0;
-  --glowA:rgba(226,150,170,.20); --glowB:rgba(255,220,180,.22); --glowC:rgba(255,240,210,.30);
 }
 html[data-theme="light"][data-phase="evening"]{
   --bg0:#fcf1ec; --bg1:#f7e3dc; --bg2:#eecec9;
-  --glowA:rgba(206,110,110,.24); --glowB:rgba(240,175,120,.24); --glowC:rgba(255,210,160,.26);
 }
 html[data-theme="light"][data-phase="night"]{
   --bg0:#f4ebef; --bg1:#eadfe5; --bg2:#ddccd7;
-  --glowA:rgba(150,70,100,.18); --glowB:rgba(120,70,90,.14); --glowC:rgba(201,162,39,.14);
 }
 html[data-theme="light"] .bg{
   background:
@@ -507,7 +444,6 @@ html[data-theme="light"] .bg{
     linear-gradient(165deg, var(--bg0), #fffaf9 92%);
 }
 html[data-theme="light"] .bg::after{opacity:.55}
-html[data-theme="light"] .blob{filter:saturate(1.05)}
 html[data-theme="light"] .rail-btn.is-on{color:#fff}
 html[data-theme="light"] .tab.is-on{color:#fff}
 html[data-theme="light"] .stat{color:#fff;border-color:rgba(255,255,255,.35);box-shadow:0 14px 32px rgba(110,25,45,.20), inset 0 1px 0 rgba(255,255,255,.35)}
@@ -581,8 +517,8 @@ html[data-theme="light"] .toast{border-color:rgba(60,20,30,.14)}
 .sync-dot.off{background:#c9a227}
 .sync-dot.err{background:#e2506e}
 
-/* Large surfaces carry no live backdrop blur: while the ambient layer moved it
-   re-blurred every frame. Small chrome (rail, chips, toast, sheet) keeps its frost. */
+/* Large surfaces carry no backdrop blur: it was the main cost on his phone.
+   Small chrome (rail, chips, toast, sheet) keeps its frost. */
 .glass,.stat,.subj-card,.item,thead th,.sheet-back{
   -webkit-backdrop-filter:none;backdrop-filter:none;
 }
