@@ -2,9 +2,16 @@
 
 An interactive, date-aware study schedule built backwards from five exam dates. Single static site, no build step.
 
+## Pages
+
+Five pages, reached from the icon rail (a bottom bar on phones): **الرئيسية** (today), **الجدول** (the full plan), **المواد** (subjects), **التقدم** (progress), **الإعدادات** (settings). The schedule is the second button, right after home. Each page has its own URL (`#/home`, `#/schedule`, …), so the browser back button works.
+
 ## What it does
 
-- **Today panel** — what is on you today, per subject, with the amount (pages / units) and a tick for each item. Ticks are saved in `localStorage` and survive a reload.
+- **Home** — what is on you today, per subject, with the amount (pages / units) and a tick for each item. Ticks are saved in `localStorage` and survive a reload. Plus the stat tiles and the next few days.
+- **Schedule** — every day from day one to the last exam, in order, with what is due and the kind of day.
+- **Subjects** — the six subject cards: study and revision bars, exam date, days left.
+- **Progress** — the overall ring, the load chart (daily / weekly / cumulative) and the activity log.
 - **Three kinds of day, visibly different** — new material, mixed revision, and the dedicated run-in revision that belongs to the next exam only (nothing new on those days). Exam days are marked with the paper and its time.
 - **Stats** — subjects finished, pages left, today's items, streak.
 - **Chart** — study load across the plan (daily / weekly / cumulative), planned vs. done.
