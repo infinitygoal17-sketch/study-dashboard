@@ -109,12 +109,6 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   .blob{animation:none !important;transform:none !important}
 }
 
-/* Large surfaces carry no live backdrop blur: while the ambient layer moved it
-   re-blurred every frame. Small chrome (rail, chips, toast, sheet) keeps its frost. */
-.glass,.stat,.subj-card,.item,thead th,.sheet-back{
-  -webkit-backdrop-filter:none;backdrop-filter:none;
-}
-
 /* ---------- glass ---------- */
 .glass{
   position:relative;
@@ -568,3 +562,10 @@ html[data-theme="light"] .toast{border-color:rgba(60,20,30,.14)}
 .sync-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#46c48b;margin-inline-end:6px}
 .sync-dot.off{background:#c9a227}
 .sync-dot.err{background:#e2506e}
+
+/* Large surfaces carry no live backdrop blur: while the ambient layer moved it
+   re-blurred every frame. Small chrome (rail, chips, toast, sheet) keeps its frost. */
+.glass,.stat,.subj-card,.item,thead th,.sheet-back{
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+
