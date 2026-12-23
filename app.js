@@ -626,13 +626,13 @@
     var today = todayISO();
     document.getElementById('schedTitle').textContent = 'من ' + dateName(state.start) + ' لـ ' + dateName(planEnd());
     var m = state.meta || {};
-    var hh = planHealth();
+    var hh = planHealth(), late = !!(m.studyEnd && m.studyLimit && m.studyEnd > m.studyLimit);
     document.getElementById('schedNote').textContent =
       state.plan.length + ' يوم · ' + state.hours + ' ساعات/يوم · ' +
-      'المنهج بيخلص ' + dateName(m.studyEnd) + ' · ' + revPassText(m) +
+      (late ? '⚠️ المنهج بيخلص ' + dateName(m.studyEnd) + '، بعد أول امتحان'
+            : 'المنهج بيخلص ' + dateName(m.studyEnd)) + ' · ' + revPassText(m) +
       ' · آخر امتحان ' + dateName(m.lastExam) +
-      (hh.ok ? '' : ' · ⚠️ ' + hh.msgs.join(' · ') +
-        (hh.needHours > state.hours ? ' · محتاج حوالي ' + hh.needHours + ' ساعات/يوم' : ''));
+      (hh.needHours > state.hours ? ' · محتاج حوالي ' + hh.needHours + ' ساعات/يوم' : '');
     var rows = '';
     state.plan.forEach(function (d) {
       var tick = d.items.filter(function (it) { return it.kind !== 'exam'; });
