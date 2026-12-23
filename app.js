@@ -86,12 +86,24 @@
       t.label + extra + '</span>';
   }
   function planHealth() {
-    var m = state.meta || {}, out = { ok: true, msgs: [] };
+    var m = state.meta || {}, out = { ok: true, msgs: [], needHours: 0 };
     if (m.studyEnd && m.studyLimit && m.studyEnd > m.studyLimit) {
       out.ok = false; out.msgs.push('المنهج مش هيلحق يخلص قبل أول امتحان');
     }
     if (m.firstExam && (!m.firstPassDone || m.firstPassDone >= m.firstExam)) {
       out.ok = false; out.msgs.push('المراجعة الشاملة مش هتلحق تخلص قبل أول امتحان');
+    }
+    /* how many hours a day the work still left actually needs before the papers */
+    var today = todayISO();
+    if (m.studyLimit && today <= m.studyLimit) {
+      var pb = progressByBlock(), ud = unitsDoneMap(), leftMin = 0;
+      P.BLOCKS.forEach(function (b) {
+        var left = Math.max(0, b.pages - (pb[b.id] || 0));
+        leftMin += left / P.pph(b.subject, P.PACE[state.paceKey] || 1) * 60;
+      });
+      for (var i = 1; i <= P.ENGLISH_UNITS; i++) if (!ud[i]) leftMin += P.UNIT_MINUTES;
+      var daysLeft = Math.max(1, P.diffDays(today, m.studyLimit) + 1);
+      out.needHours = Math.ceil(leftMin / daysLeft / 60 * 2) / 2;
     }
     return out;
   }
@@ -579,7 +591,8 @@
     var risk = P.SUBJECT_ORDER.filter(function (id) { return subjectStat(id).atRisk; });
     var h = planHealth(), m = state.meta || {};
     var msg;
-    if (!h.ok) msg = '⚠️ ' + h.msgs.join(' · ') + ' — قلّل الساعات أو ابدأ بدري';
+    if (!h.ok) msg = '⚠️ ' + h.msgs.join(' · ') +
+      (h.needHours > state.hours ? ' — محتاج حوالي ' + h.needHours + ' ساعات/يوم' : ' — قلّل الساعات أو ابدأ بدري');
     else if (risk.length) msg = '⚠️ ' + risk.length + ' مواد متأخرة عن ميعاد امتحانها';
     else msg = '✓ المنهج بيخلص ' + dateName(m.studyEnd) + ' · ' + revPassText(m) +
       ' · أول امتحان ' + dateName(m.firstExam);
@@ -618,7 +631,8 @@
       state.plan.length + ' يوم · ' + state.hours + ' ساعات/يوم · ' +
       'المنهج بيخلص ' + dateName(m.studyEnd) + ' · ' + revPassText(m) +
       ' · آخر امتحان ' + dateName(m.lastExam) +
-      (hh.ok ? '' : ' · ⚠️ ' + hh.msgs.join(' · '));
+      (hh.ok ? '' : ' · ⚠️ ' + hh.msgs.join(' · ') +
+        (hh.needHours > state.hours ? ' · محتاج حوالي ' + hh.needHours + ' ساعات/يوم' : ''));
     var rows = '';
     state.plan.forEach(function (d) {
       var tick = d.items.filter(function (it) { return it.kind !== 'exam'; });

@@ -271,7 +271,10 @@
             /* a block whose own date has already gone by (تفسير) is caught up in
                parallel with the next one instead of holding the whole chain back */
             return !blocks.some(function (o) {
-              return o.track === 'seq' && !o.catchUp && o.order < b.order && o.left > 0;
+              if (o.track !== 'seq' || o.catchUp || o.order >= b.order || o.left <= 0) return false;
+              /* the next one may join once the one before it has less than half a
+                 day left, so a whole file never lands on a single day */
+              return o.left * 60 / pph(o.subject, pace, 'study') > cap * 0.5;
             });
           }
           return true;
