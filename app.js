@@ -101,7 +101,7 @@
   /* ---------- state ---------- */
   function defaults() {
     return {
-      v: 3, engine: 2, start: P.START, hours: 4, paceKey: 'steady',
+      v: 3, engine: 3, start: P.START, hours: 4, paceKey: 'steady',
       done: {}, carry: { pages: {}, units: [] }, unitDates: {}, plan: [], daysDone: {},
       exams: [], log: [], builtAt: null, theme: 'dark'
     };
@@ -131,7 +131,7 @@
      whose paper was already written, and mixed revision on exam days. Rebuild it:
      ticked work becomes carry, then the schedule is regenerated from today. */
   function migrate(s) {
-    if (!s || (s.engine || 1) >= 2) return s;
+    if (!s || (s.engine || 1) >= 3) return s;
     state = s;
     var pb = progressByBlock(), ud = unitsDoneMap();
     var carryPages = {};
@@ -140,7 +140,7 @@
     for (var i = 1; i <= P.ENGLISH_UNITS; i++) if (ud[i]) carryUnits.push(i);
     s.carry = { pages: carryPages, units: carryUnits };
     s.done = {};
-    s.engine = 2;
+    s.engine = 3;
     var from = todayISO() > s.start ? todayISO() : s.start;
     s.plan = makePlan(s, from);
     s.builtAt = new Date().toISOString();
@@ -181,7 +181,7 @@
       var left = Math.max(0, b.pages - donePages);
       var c = { id: b.id, subject: b.subject, label: b.label, pages: left };
       if (b.fixed && b.fixed >= from) c.fixed = b.fixed;
-      else if (b.fixed) { c.track = 'seq'; c.order = 0; c.start = from; c.weight = 2.5; }
+      else if (b.fixed) { c.track = 'seq'; c.order = 0; c.start = from; c.weight = 2.5; c.catchUp = true; }
       else { c.track = b.track; c.order = b.order; c.start = b.start; c.weight = b.weight; }
       return c;
     });
@@ -613,10 +613,12 @@
     var today = todayISO();
     document.getElementById('schedTitle').textContent = 'من ' + dateName(state.start) + ' لـ ' + dateName(planEnd());
     var m = state.meta || {};
+    var hh = planHealth();
     document.getElementById('schedNote').textContent =
       state.plan.length + ' يوم · ' + state.hours + ' ساعات/يوم · ' +
       'المنهج بيخلص ' + dateName(m.studyEnd) + ' · ' + revPassText(m) +
-      ' · آخر امتحان ' + dateName(m.lastExam);
+      ' · آخر امتحان ' + dateName(m.lastExam) +
+      (hh.ok ? '' : ' · ⚠️ ' + hh.msgs.join(' · '));
     var rows = '';
     state.plan.forEach(function (d) {
       var tick = d.items.filter(function (it) { return it.kind !== 'exam'; });

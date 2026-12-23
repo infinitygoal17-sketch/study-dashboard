@@ -131,6 +131,8 @@
     var unitsQueue = (opts.units || []).map(function (u) { return u.unit; });
     var doneUnits = opts.doneUnits || 0;
     var unitsPlaced = 0;
+    var everScheduled = {};
+    var lastPick = null;
 
     /* Day types driven by the exam calendar:
        - exam days: the paper only, nothing else scheduled that day
@@ -257,17 +259,61 @@
         }
       });
 
-      /* English: one unit per available day, then review every day until its paper */
+      /* Which content blocks may take pages today: their start date has come, the
+         subject still has a paper ahead, and for the sequential ones (أدب then بلاغة)
+         everything ordered before them is finished. */
+      function openBlocks(iso) {
+        return blocks.filter(function (b) {
+          if (b.left <= 0 || b.fixed) return false;
+          if (!aliveOn(b.subject, iso)) return false;
+          if (b.start && b.start > iso) return false;
+          if (b.track === 'seq') {
+            /* a block whose own date has already gone by (تفسير) is caught up in
+               parallel with the next one instead of holding the whole chain back */
+            return !blocks.some(function (o) {
+              return o.track === 'seq' && !o.catchUp && o.order < b.order && o.left > 0;
+            });
+          }
+          return true;
+        });
+      }
+      /* Never leave a day carrying one subject when another one is waiting: hand a
+         page of the biggest subject to the next one, so heavy rides with light. */
+      function mixUp(got, active, pool) {
+        var ids = Object.keys(got);
+        if (active.length < 2 || pool < 30 || ids.length !== 1) return got;
+        var win = ids[0];
+        if (got[win] < 2) return got;
+        var second = active.filter(function (b) { return b.id !== win; })
+          .sort(function (a, c) { return c.weight - a.weight; })[0];
+        if (!second) return got;
+        got[win] -= 1;
+        got[second.id] = (got[second.id] || 0) + 1;
+        return got;
+      }
+
+      /* English: one unit a day plus a review of the units behind it, alongside the
+         other subjects. It never takes the whole day while pages are still waiting. */
       var engAlive = aliveOn('english', iso);
       var before = doneUnits + unitsPlaced;
-      if (engAlive && unitsQueue.length) {
+      var unitMin = (engAlive && unitsQueue.length) ? UNIT_MINUTES : 0;
+      var reviewWanted = engAlive ? (before >= ENGLISH_UNITS ? 15 : (before > 0 ? Math.min(30, 10 * before) : 0)) : 0;
+      var openNow = openBlocks(iso);
+      var engMin = unitMin + reviewWanted;
+      if (engMin > 0 && openNow.length) {
+        var keep = Math.max(15, Math.min(Math.round(cap * 0.35), cap - 45));
+        var allow = Math.max(unitMin + Math.min(reviewWanted, 10), cap - keep);
+        engMin = Math.min(cap, allow);
+      }
+      var unitToday = !!(unitMin && engMin >= unitMin);
+      if (unitToday) {
         var u = unitsQueue.shift();
         unitsPlaced++;
         items.push({ id: iso + '#eng-u' + u, blockId: 'eng-u' + u, subject: 'english', kind: 'unit',
                      label: 'Unit ' + u, amount: 1, unit: u, minutes: UNIT_MINUTES });
         used += UNIT_MINUTES;
       }
-      var reviewMin = engAlive ? (before >= ENGLISH_UNITS ? 15 : (before > 0 ? Math.min(30, 10 * before) : 0)) : 0;
+      var reviewMin = Math.max(0, Math.min(reviewWanted, engMin - (unitToday ? UNIT_MINUTES : 0)));
       if (reviewMin > 0) {
         items.push({ id: iso + '#eng-review', blockId: 'eng-review', subject: 'english', kind: 'review',
                      label: 'مراجعة إنجليزي', amount: 0, units: Math.min(before, ENGLISH_UNITS), minutes: reviewMin });
@@ -275,34 +321,54 @@
       }
 
       var pool = cap - used;
-      var pagesLeft = blocks.some(function (b) { return b.left > 0 && aliveOn(b.subject, iso); });
+      var pagesLeft = openNow.length > 0;
 
       if (pagesLeft) {
         /* --- new material --- */
         var round = 0;
         while (pool > 10 && round++ < 4) {
-          var active = blocks.filter(function (b) {
-            if (b.left <= 0 || b.fixed) return false;
-            if (!aliveOn(b.subject, iso)) return false;
-            if (b.start && b.start > iso) return false;
-            if (b.track === 'seq') {
-              return !blocks.some(function (o) { return o.track === 'seq' && o.order < b.order && o.left > 0; });
-            }
-            return true;
-          });
+          var active = openBlocks(iso);
           if (!active.length) break;
+          var daysToStop = Math.max(1, diffDays(iso, studyLimit) + 1);
           active.forEach(function (b) {
-            if (b.track === 'seq') { b.weight = 2; return; }
             var ex = exMap[b.subject];
             var daysLeft = ex ? Math.max(1, diffDays(iso, ex.date)) : 20;
-            b.weight = Math.max(1, Math.min(12, b.left / daysLeft));
+            /* weight = pages it still owes per day left before the papers start,
+               so nothing is left unstudied when the exams arrive */
+            var need = b.left / Math.min(daysToStop, daysLeft);
+            var w = Math.max(1, Math.min(8, need * 1.6));
+            /* a block whose start date has arrived and that never got a page yet
+               (ميراث من 26، دعوة من 27) is not pushed back again */
+            if (b.catchUp) w += 2;
+            if (b.start && b.start <= iso && !everScheduled[b.id]) w += 2.5;
+            b.weight = w;
           });
-          var got = allocate(pool, active, pace, 'study');
+          var got;
+          if (pool < 45 && active.length > 1) {
+            /* a short day reads better as one subject done properly than as a
+               page of everything: take the one that needs it most, and let the
+               others take the next day */
+            var due = active.filter(function (b) {
+              return b.start && b.start <= iso && !everScheduled[b.id];
+            });
+            var pick = (due.length ? due : active).slice().sort(function (a, c) {
+              return (c.weight - a.weight) || (c.left - a.left);
+            })[0];
+            if (pick && pick.id === lastPick) {
+              var alt = active.filter(function (b) { return b.id !== lastPick; })
+                .sort(function (a, c) { return c.weight - a.weight; })[0];
+              if (alt && alt.weight >= pick.weight * 0.6) pick = alt;
+            }
+            lastPick = pick ? pick.id : lastPick;
+            got = allocate(pool, [pick], pace, 'study');
+          } else {
+            got = mixUp(allocate(pool, active, pace, 'study'), active, pool);
+          }
           var spent = 0;
           Object.keys(got).forEach(function (id) {
             var b = blocks.filter(function (x) { return x.id === id; })[0];
             var pages = got[id], mins = minutesFor(b.subject, pages, pace, 'study');
-            b.left -= pages; spent += mins;
+            b.left -= pages; spent += mins; everScheduled[b.id] = true;
             var existing = items.filter(function (it) { return it.id === iso + '#' + b.id; })[0];
             if (existing) { existing.amount += pages; existing.minutes += mins; }
             else items.push({ id: iso + '#' + b.id, blockId: b.id, subject: b.subject, kind: 'pages',
