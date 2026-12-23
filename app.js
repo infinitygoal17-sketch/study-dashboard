@@ -97,9 +97,12 @@
     var today = todayISO();
     if (m.studyLimit && today <= m.studyLimit) {
       var pb = progressByBlock(), ud = unitsDoneMap(), leftMin = 0;
+      var paceV = P.PACE[state.paceKey] || 1;
       P.BLOCKS.forEach(function (b) {
         var left = Math.max(0, b.pages - (pb[b.id] || 0));
-        leftMin += left / P.pph(b.subject, P.PACE[state.paceKey] || 1) * 60;
+        leftMin += left / P.pph(b.subject, paceV, 'study') * 60;
+        /* plus one revision pass over the whole file before the first paper */
+        leftMin += b.pages / P.pph(b.subject, paceV, 'revise') * 60;
       });
       for (var i = 1; i <= P.ENGLISH_UNITS; i++) if (!ud[i]) leftMin += P.UNIT_MINUTES;
       var daysLeft = Math.max(1, P.diffDays(today, m.studyLimit) + 1);
